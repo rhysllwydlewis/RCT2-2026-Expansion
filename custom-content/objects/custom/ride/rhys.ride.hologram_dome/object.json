@@ -1,0 +1,319 @@
+{
+    "id": "rhys.ride.hologram_dome",
+    "authors": [
+        "Rhys Lewis"
+    ],
+    "version": "1.0",
+    "sourceGame": "custom",
+    "objectType": "ride",
+    "properties": {
+        "type": "3d_cinema",
+        "category": "thrill",
+        "tabScale": 0.5,
+        "hasShelter": true,
+        "carsPerFlatRide": 1,
+        "carColours": [
+            [
+                [
+                    "white",
+                    "dark_blue",
+                    "black"
+                ]
+            ]
+        ],
+        "cars": {
+            "spacing": 139456,
+            "mass": 200,
+            "numSeats": 20,
+            "seatsInPairs": false,
+            "spriteWidth": 55,
+            "spriteHeightNegative": 68,
+            "spriteHeightPositive": 28,
+            "carVisual": 1,
+            "drawOrder": 6,
+            "frames": {
+                "flat": true
+            },
+            "recalculateSpriteBounds": true,
+            "hasAdditionalColour1": true,
+            "numSegments": 0,
+            "loadingWaypoints": [
+                [
+                    [
+                        40,
+                        40
+                    ],
+                    [
+                        -40,
+                        40
+                    ],
+                    [
+                        -36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        -40,
+                        -40
+                    ],
+                    [
+                        -36,
+                        0
+                    ],
+                    [
+                        -36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        -36,
+                        0
+                    ],
+                    [
+                        -36,
+                        0
+                    ],
+                    [
+                        -36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        -40,
+                        40
+                    ],
+                    [
+                        -36,
+                        0
+                    ],
+                    [
+                        -36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        40,
+                        40
+                    ],
+                    [
+                        0,
+                        36
+                    ],
+                    [
+                        0,
+                        36
+                    ]
+                ],
+                [
+                    [
+                        40,
+                        -40
+                    ],
+                    [
+                        40,
+                        40
+                    ],
+                    [
+                        0,
+                        36
+                    ]
+                ],
+                [
+                    [
+                        -40,
+                        40
+                    ],
+                    [
+                        0,
+                        36
+                    ],
+                    [
+                        0,
+                        36
+                    ]
+                ],
+                [
+                    [
+                        0,
+                        36
+                    ],
+                    [
+                        0,
+                        36
+                    ],
+                    [
+                        0,
+                        36
+                    ]
+                ],
+                [
+                    [
+                        36,
+                        0
+                    ],
+                    [
+                        36,
+                        0
+                    ],
+                    [
+                        36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        40,
+                        -40
+                    ],
+                    [
+                        36,
+                        0
+                    ],
+                    [
+                        36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        -40,
+                        -40
+                    ],
+                    [
+                        40,
+                        -40
+                    ],
+                    [
+                        36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        40,
+                        40
+                    ],
+                    [
+                        36,
+                        0
+                    ],
+                    [
+                        36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        40,
+                        -40
+                    ],
+                    [
+                        0,
+                        -36
+                    ],
+                    [
+                        0,
+                        -36
+                    ]
+                ],
+                [
+                    [
+                        0,
+                        -36
+                    ],
+                    [
+                        0,
+                        -36
+                    ],
+                    [
+                        0,
+                        -36
+                    ]
+                ],
+                [
+                    [
+                        -40,
+                        -40
+                    ],
+                    [
+                        0,
+                        -36
+                    ],
+                    [
+                        0,
+                        -36
+                    ]
+                ],
+                [
+                    [
+                        -40,
+                        40
+                    ],
+                    [
+                        -40,
+                        -40
+                    ],
+                    [
+                        0,
+                        -36
+                    ]
+                ]
+            ]
+        }
+    },
+    "images": [
+        {
+            "path": "images/preview0.png",
+            "x": 0,
+            "y": 0
+        },
+        {
+            "path": "images/preview1.png",
+            "x": 0,
+            "y": 0
+        },
+        {
+            "path": "images/preview2.png",
+            "x": 0,
+            "y": 0
+        },
+        {
+            "path": "images/0.png",
+            "x": -104,
+            "y": -128
+        },
+        {
+            "path": "images/1.png",
+            "x": -104,
+            "y": -128
+        },
+        {
+            "path": "images/2.png",
+            "x": -104,
+            "y": -128
+        },
+        {
+            "path": "images/3.png",
+            "x": -104,
+            "y": -128
+        }
+    ],
+    "strings": {
+        "name": {
+            "en-GB": "Hologram Dome 4D",
+            "en-US": "Hologram Dome 4D"
+        },
+        "description": {
+            "en-GB": "Full-sphere 4D cinema with holographic rings, motion seats and wind effects",
+            "en-US": "Full-sphere 4D cinema with holographic rings, motion seats and wind effects"
+        },
+        "capacity": {
+            "en-GB": "20 guests",
+            "en-US": "20 guests"
+        }
+    }
+}

@@ -14,6 +14,18 @@
  *   rhys.ride.selfie_booth     Selfie Booth & Style Stall (sunglasses + hats)
  *   rhys.ride.app_point        Park App Point         (info kiosk, phone charging)
  *   rhys.ride.cash_point       Tap & Go Cash Point    (contactless cash machine)
+ *   rhys.ride.hologram_dome    Hologram Dome 4D       (3x3 thrill)
+ *   rhys.ride.neon_cirque      Neon Cirque Arena      (3x3 thrill)
+ *   rhys.ride.scream_factory   Scream Factory         (3x3 thrill)
+ *
+ * Thrills
+ *   - Fixed ratings per building (see THRILLS): Scream Factory is the most intense,
+ *     Hologram Dome 4D is the most exciting and a bit nauseating, Neon Cirque Arena is the
+ *     gentle spectacle.
+ *   - Guests inside get a per-second effect (4D motion seats shake the stomach, scares wake
+ *     guests up, the circus makes them very happy).
+ *   - Thrill hub: each different pack thrill building in the park adds +0.40 excitement to
+ *     every pack thrill building (max +0.80), so a full set of three is worth building.
  *
  * What it does
  * ------------
@@ -53,6 +65,12 @@ var CONFIG = {
     selfieId: 'rhys.ride.selfie_booth',
     appId: 'rhys.ride.app_point',
     cashId: 'rhys.ride.cash_point',
+    domeId: 'rhys.ride.hologram_dome',
+    cirqueId: 'rhys.ride.neon_cirque',
+    screamId: 'rhys.ride.scream_factory',
+
+    hubExcitement: 40,          // +0.40 per other distinct pack thrill building
+    maxHub: 2,
 
     // ratings are 2 decimal fixed point: 500 = 5.00
     baseExcitement: 500,
@@ -155,6 +173,20 @@ function clamp(v) {
 }
 
 /**
+ * Fixed ratings (2 decimal fixed point) and per-second effects on the guests inside.
+ * @type {{id: string, excitement: number, intensity: number, nausea: number,
+ *   happiness: number, energy: number, nauseaDelta: number}[]}
+ */
+var THRILLS = [
+    // 4D motion seats: very exciting, queasy
+    { id: CONFIG.domeId, excitement: 780, intensity: 520, nausea: 180, happiness: 5, energy: 1, nauseaDelta: 5 },
+    // gentle spectacle: happiest crowd, no nausea
+    { id: CONFIG.cirqueId, excitement: 690, intensity: 330, nausea: 30, happiness: 7, energy: 2, nauseaDelta: 0 },
+    // scares: most intense, wakes guests up
+    { id: CONFIG.screamId, excitement: 820, intensity: 680, nausea: 160, happiness: 3, energy: 4, nauseaDelta: 4 }
+];
+
+/**
  * @param {Ride} ride
  * @param {string} id
  */
@@ -245,6 +277,22 @@ function onRatings(/** @type {RideRatingsCalculateArgs} */ e) {
         e.excitement = CONFIG.arcadeExcitement;
         e.intensity = CONFIG.arcadeIntensity;
         e.nausea = CONFIG.arcadeNausea;
+    } else {
+        for (var ti = 0; ti < THRILLS.length; ti++) {
+            if (isObject(ride, THRILLS[ti].id)) {
+                // the thrill hub: other distinct pack thrill buildings in the park
+                var others = 0;
+                for (var tj = 0; tj < THRILLS.length; tj++) {
+                    if (tj !== ti && ridesOf(THRILLS[tj].id).length > 0) {
+                        others++;
+                    }
+                }
+                e.excitement = THRILLS[ti].excitement + Math.min(others, CONFIG.maxHub) * CONFIG.hubExcitement;
+                e.intensity = THRILLS[ti].intensity;
+                e.nausea = THRILLS[ti].nausea;
+                break;
+            }
+        }
     }
 
     // Selfie Booth buzz for any ride that has a station to measure from
@@ -322,6 +370,25 @@ function updateGamers() {
             guest.happinessTarget = clamp(guest.happinessTarget + CONFIG.arcadeHappiness + crowd);
             guest.hunger = Math.max(CONFIG.appetiteFloor, guest.hunger - CONFIG.arcadeHunger);
             guest.thirst = Math.max(CONFIG.appetiteFloor, guest.thirst - CONFIG.arcadeThirst);
+        }
+    }
+}
+
+function updateThrills() {
+    for (var ti = 0; ti < THRILLS.length; ti++) {
+        var spec = THRILLS[ti];
+        var groups = guestGroupsInside(spec.id);
+        for (var gi = 0; gi < groups.length; gi++) {
+            var ids = groups[gi];
+            for (var i = 0; i < ids.length; i++) {
+                var guest = /** @type {Guest} */ (map.getEntity(ids[i]));
+                if (!guest) {
+                    continue;
+                }
+                guest.happinessTarget = clamp(guest.happinessTarget + spec.happiness);
+                guest.energyTarget = clamp(guest.energyTarget + spec.energy);
+                guest.nauseaTarget = clamp(guest.nauseaTarget + spec.nauseaDelta);
+            }
         }
     }
 }
@@ -521,6 +588,7 @@ function main() {
         try {
             updatePlayers();
             updateGamers();
+            updateThrills();
             updatePurchases();
             updateAuras();
         } catch (err) {
@@ -531,7 +599,7 @@ function main() {
 
 registerPlugin({
     name: 'RCT2 2026 Expansion Logic',
-    version: '2.0',
+    version: '3.0',
     authors: ['Rhys Lewis'],
     type: 'remote',
     licence: 'MIT',

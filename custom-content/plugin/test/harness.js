@@ -314,4 +314,39 @@ t('arcade crowd bonus is counted per building', () => {
   assert.strictEqual(w.guests[104].happinessTarget, 105 + 9); assert.strictEqual(w.guests[100].happinessTarget, 110);
 });
 
+t('thrill buildings: fixed ratings, thrill hub bonus per distinct building (max +0.80)', () => {
+  const w = world();
+  const th = (id, vehicles) => ({ object: { identifier: id }, vehicles: vehicles || [], stations: [] });
+  w.rides.push(th('rhys.ride.hologram_dome'));                       // index 2
+  const rate = (i) => { const e = { rideId: i, excitement: 1, intensity: 1, nausea: 1 }; w.hooks['ride.ratings.calculate'](e); return [e.excitement, e.intensity, e.nausea]; };
+  assert.deepStrictEqual(rate(2), [780, 520, 180]);
+  w.rides.push(th('rhys.ride.scream_factory'));                      // index 3
+  assert.deepStrictEqual(rate(2), [820, 520, 180]);
+  assert.deepStrictEqual(rate(3), [860, 680, 160]);
+  w.rides.push(th('rhys.ride.neon_cirque'));                         // index 4
+  assert.deepStrictEqual(rate(4), [770, 330, 30]);
+  assert.deepStrictEqual(rate(2), [860, 520, 180]);                  // two others = +0.80, capped
+  w.rides.push(th('rhys.ride.neon_cirque'));                         // duplicates do not stack
+  assert.deepStrictEqual(rate(2), [860, 520, 180]);
+});
+
+t('thrill buildings: guests inside get per-building effects', () => {
+  const w = world();
+  const mkCar = (id) => ({ id, guests: [], items: [] });
+  const dome = { object: { identifier: 'rhys.ride.hologram_dome' }, vehicles: [910], stations: [] };
+  const scream = { object: { identifier: 'rhys.ride.scream_factory' }, vehicles: [911], stations: [] };
+  const cirque = { object: { identifier: 'rhys.ride.neon_cirque' }, vehicles: [912], stations: [] };
+  const cars = { 910: mkCar(910), 911: mkCar(911), 912: mkCar(912) };
+  for (const k in cars) w.guests[k] = cars[k];
+  w.rides.push(dome, scream, cirque);
+  for (let i = 200; i < 204; i++) w.guests[i] = w.mk(i);
+  cars[910].guests = [200]; cars[911].guests = [201]; cars[912].guests = [202, null];
+  w.tick();
+  const f = (g) => [g.happinessTarget, g.energyTarget, g.nauseaTarget];
+  assert.deepStrictEqual(f(w.guests[200]), [105, 101, 65]);
+  assert.deepStrictEqual(f(w.guests[201]), [103, 104, 64]);
+  assert.deepStrictEqual(f(w.guests[202]), [107, 102, 60]);
+  assert.deepStrictEqual(f(w.guests[203]), [100, 100, 60]);          // outsider untouched
+});
+
 console.log(`\n${passed} tests passed`);

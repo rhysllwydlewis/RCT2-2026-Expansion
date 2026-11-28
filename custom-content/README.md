@@ -7,7 +7,7 @@ Custom objects and game logic for OpenRCT2, kept in this fork so they can grow o
 | `dist/` | Ready to install `.parkobj` files. Copy into OpenRCT2's custom content `object` folder. |
 | `plugin/` | `rct2-2026-expansion.js` game logic (copy into the `plugin` folder) plus a test harness. |
 | `objects/custom/ride/` | Source for each object: `object.json` and the PNG sprites. |
-| `tools/` | `make_sprites.py` and `make_2026.py` draw the sprites; the RCT2 palette they snap to. |
+| `tools/` | `make_sprites.py`, `make_2026.py` and `make_thrills.py` (with the `raytrace.py` ray caster) draw the sprites. |
 
 ## Objects
 
@@ -22,8 +22,15 @@ Custom objects and game logic for OpenRCT2, kept in this fork so they can grow o
 | Selfie Booth & Style Stall (`rhys.ride.selfie_booth`) | shop | Sunglasses + hats; rides within 10 tiles get +0.20 excitement per booth (max 2) |
 | Park App Point (`rhys.ride.app_point`) | info kiosk | Guests nearby recharge energy and happiness |
 | Tap & Go Cash Point (`rhys.ride.cash_point`) | cash machine | Tops up guests running low on cash; the park earns a small fee |
+| Hologram Dome 4D (`rhys.ride.hologram_dome`) | 3x3 thrill | 4D motion-seat cinema: exc 7.80, int 5.20, nausea 1.80 |
+| Neon Cirque Arena (`rhys.ride.neon_cirque`) | 3x3 thrill | Big-top spectacle: exc 6.90, int 3.30; happiest crowd |
+| Scream Factory (`rhys.ride.scream_factory`) | 3x3 thrill | Haunted brick factory: exc 8.20, int 6.80, nausea 1.60 |
+
+Build all three thrill buildings and each one gets +0.40 excitement per other one (the thrill hub, max +0.80).
 
 ![preview](preview.png)
+
+![thrills](preview_thrills.png)
 
 ## Install
 
@@ -38,6 +45,7 @@ The `.parkobj` files are built with the OpenRCT2 objects repo build script (`gxc
 Redraw the sprites with:
 
     python3 -I custom-content/tools/make_sprites.py custom-content/objects   # play centre + munchkin kiosk
+    python3 -I custom-content/tools/make_thrills.py custom-content/objects   # dome, cirque, scream factory (needs numpy)
     python3 -I custom-content/tools/make_2026.py custom-content/objects      # the seven 2026 objects
 
 Not yet tested in the game itself: feedback on how things look and behave is welcome.

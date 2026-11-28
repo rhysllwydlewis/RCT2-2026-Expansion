@@ -9,11 +9,17 @@ Install: copy the file into OpenRCT2's `plugin` folder (title screen > red toolb
 Ratings
 - **Indoor Play Centre:** excitement 5.00, intensity 2.50, nausea 0; +0.30 excitement per Munchkin Munch Kiosk (max 3).
 - **VR & Esports Arcade:** excitement 6.40, intensity 2.90, nausea 0.70.
+- **Hologram Dome 4D:** excitement 7.80, intensity 5.20, nausea 1.80.
+- **Neon Cirque Arena:** excitement 6.90, intensity 3.30, nausea 0.30.
+- **Scream Factory:** excitement 8.20, intensity 6.80, nausea 1.60.
+- **Thrill hub:** each different pack thrill building in the park adds +0.40 excitement to every pack thrill building (max +0.80).
 - **Selfie Booth buzz:** every ride within 10 tiles gets +0.20 excitement per booth (max 2).
 
 Guests inside a building
 - **Play Centre:** happier, more energy, less nausea, hungrier and thirstier.
 - **Arcade:** happier, hungrier and thirstier; 8+ guests inside one arcade is a tournament crowd with an extra happiness boost.
+
+- **Thrill buildings:** per second, the dome adds happiness and queasiness, the circus adds lots of happiness and a little energy, the factory adds energy and queasiness.
 
 Stall bonuses (guest buys the item within 5 tiles of the matching stall)
 - **Munchkin Munch Kiosk:** juice settles the stomach, cookies make guests thirsty, juice then cookie (or the reverse) within 90 seconds is a "munchkin meal".
