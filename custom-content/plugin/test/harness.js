@@ -12,7 +12,8 @@ function world() {
   const kiosk = { object: { identifier: 'rhys.ride.munchkin_kiosk' }, vehicles: [], stations: [{ start: { x: 320, y: 320 } }] };
   const other = { object: { identifier: 'rct2.ride.dodg1' }, vehicles: [], stations: [] };
   const rides = [play, other];
-  const park = { cash: 5000 };
+  const park = { cash: 5000, guests: 100, suggestedGuestMaximum: 500, guestInitialCash: 600, guestInitialHappiness: 180 };
+  const created = [];
   const stall = (id, x, y) => ({ object: { identifier: id }, vehicles: [], stations: [{ start: { x, y } }] });
   const arcade = { object: { identifier: 'rhys.ride.esports_arcade' }, vehicles: [901], stations: [] };
   const arcadeCar = { id: 901, guests: [] };
@@ -24,6 +25,7 @@ function world() {
       get rides() { return rides; },
       getRide: (id) => rides[id],
       getEntity: (id) => (id === 900 ? car : id === 901 ? arcadeCar : guests[id]),
+      createEntity: (type, init) => { const g = mk(5000 + created.length, init); g.type = type; guests[g.id] = g; created.push(g); return g; },
       getAllEntities: (t) => (t === 'guest' ? Object.values(guests) : []),
     },
     console,
@@ -31,7 +33,7 @@ function world() {
   vm.createContext(ctx); vm.runInContext(src, ctx);
   meta.main();
   const tick = (n = 40) => { for (let i = 0; i < n; i++) hooks['interval.tick'](); };
-  return { meta, hooks, guests, mk, car, play, kiosk, rides, tick, park, stall, arcade, arcadeCar };
+  return { meta, hooks, guests, mk, car, play, kiosk, rides, tick, park, stall, arcade, arcadeCar, created };
 }
 
 let passed = 0;
@@ -347,6 +349,85 @@ t('thrill buildings: guests inside get per-building effects', () => {
   assert.deepStrictEqual(f(w.guests[201]), [103, 104, 64]);
   assert.deepStrictEqual(f(w.guests[202]), [107, 102, 60]);
   assert.deepStrictEqual(f(w.guests[203]), [100, 100, 60]);          // outsider untouched
+});
+
+t('landmarks: fixed ratings, world tour bonus, hotel resort buzz', () => {
+  const w = world();
+  const b = (id) => ({ object: { identifier: id }, vehicles: [], stations: [] });
+  w.rides.push(b('rhys.ride.golden_pyramid'));                       // 2
+  const rate = (i) => { const e = { rideId: i, excitement: 1, intensity: 1, nausea: 1 }; w.hooks['ride.ratings.calculate'](e); return [e.excitement, e.intensity, e.nausea]; };
+  assert.deepStrictEqual(rate(2), [740, 280, 20]);
+  w.rides.push(b('rhys.ride.paris_tower'));                          // 3
+  assert.deepStrictEqual(rate(2), [790, 280, 20]);
+  assert.deepStrictEqual(rate(3), [850, 300, 40]);
+  w.rides.push(b('rhys.ride.hologram_dome'));                        // 4: thrill hub is separate
+  assert.deepStrictEqual(rate(4), [780, 520, 180]);
+  w.rides.push(b('rhys.ride.grand_hotel'));                          // 5
+  assert.deepStrictEqual(rate(5), [650, 50, 0]);                     // hotel is not boosted by itself
+  assert.deepStrictEqual(rate(2), [810, 280, 20]);                   // +0.50 world tour, +0.20 resort
+  assert.deepStrictEqual(rate(4), [800, 520, 180]);
+});
+
+t('hotel guests rest; landmark guests are happy', () => {
+  const w = world();
+  const cars = { 920: { id: 920, guests: [], items: [] }, 921: { id: 921, guests: [], items: [] } };
+  for (const k in cars) w.guests[k] = cars[k];
+  w.rides.push({ object: { identifier: 'rhys.ride.grand_hotel' }, vehicles: [920], stations: [], status: 'closed' });
+  w.rides.push({ object: { identifier: 'rhys.ride.paris_tower' }, vehicles: [921], stations: [] });
+  w.guests[300] = w.mk(300, { energyTarget: 50, nauseaTarget: 80 }); w.guests[301] = w.mk(301);
+  cars[920].guests = [300]; cars[921].guests = [301];
+  w.tick();
+  const f = (g) => [g.happinessTarget, g.energyTarget, g.nauseaTarget];
+  assert.deepStrictEqual(f(w.guests[300]), [104, 60, 70]);
+  assert.deepStrictEqual(f(w.guests[301]), [105, 99, 60]);
+});
+
+t('hotel welcomes guests on its entrance path only when open and under the cap', () => {
+  const w = world();
+  const hotel = { object: { identifier: 'rhys.ride.grand_hotel' }, vehicles: [], status: 'open',
+    stations: [{ start: { x: 320, y: 320 }, entrance: { x: 352, y: 320, z: 16, direction: 0 } }] };
+  w.rides.push(hotel);
+  w.tick(40 * 24); assert.strictEqual(w.created.length, 0);          // not yet 25 seconds
+  w.tick(40);
+  assert.strictEqual(w.created.length, 1);
+  const g = w.created[0];
+  assert.strictEqual(g.type, 'guest');
+  assert.deepStrictEqual([g.x, g.y, g.z], [368, 336, 16]);
+  assert.ok(g.cash === 780 && g.maxIntensity >= 8 && g.energy === 200 && g.happiness === 200 && g.minIntensity === 0);
+  hotel.status = 'closed'; w.tick(40 * 25); assert.strictEqual(w.created.length, 1);
+  hotel.status = 'open'; w.park.guests = 495; w.tick(40 * 25); assert.strictEqual(w.created.length, 1);   // at the cap
+  w.park.guests = 100; w.tick(40 * 25); assert.strictEqual(w.created.length, 2);
+  w.rides.push(Object.assign({}, hotel)); w.tick(40 * 25); assert.strictEqual(w.created.length, 4);        // two hotels
+});
+
+t('signature coasters keep their track ratings and gain +0.40 per distinct thrill building', () => {
+  const w = world();
+  const b = (id) => ({ object: { identifier: id }, vehicles: [], stations: [] });
+  w.rides.push(b('rhys.ride.apex_hyper'), b('rhys.ride.volt_launch'));            // 2, 3
+  const rate = (i, ex = 700) => { const e = { rideId: i, excitement: ex, intensity: 500, nausea: 100 }; w.hooks['ride.ratings.calculate'](e); return [e.excitement, e.intensity, e.nausea]; };
+  assert.deepStrictEqual(rate(2), [700, 500, 100]);
+  w.rides.push(b('rhys.ride.hologram_dome')); assert.deepStrictEqual(rate(3), [740, 500, 100]);
+  w.rides.push(b('rhys.ride.neon_cirque'), b('rhys.ride.scream_factory')); assert.deepStrictEqual(rate(2), [780, 500, 100]);   // capped
+  assert.deepStrictEqual(rate(2, 0), [0, 500, 100]);                                                                        // unrated stays unrated
+  w.rides.push(b('rhys.ride.golden_pyramid')); assert.deepStrictEqual(rate(3), [780, 500, 100]);                            // landmarks do not count
+});
+
+t('hotel types differ: arrival rate and cash, every type rests guests and buzzes landmarks', () => {
+  const w = world();
+  const mkHotel = (id) => ({ object: { identifier: id }, vehicles: [], status: 'open',
+    stations: [{ start: { x: 320, y: 320 }, entrance: { x: 352, y: 320, z: 16, direction: 0 } }] });
+  w.rides.push(mkHotel('rhys.ride.roadside_inn'));                       // every 30 s, cash 0.7x
+  w.tick(40 * 30); assert.strictEqual(w.created.length, 1); assert.strictEqual(w.created[0].cash, 420);
+  w.rides.length = 2; w.created.length = 0;
+  w.rides.push(mkHotel('rhys.ride.orbit_sky'));                          // every 20 s, cash 1.7x
+  w.tick(40 * 20); assert.strictEqual(w.created.length, 1); assert.strictEqual(w.created[0].cash, 1020);
+  const rate = (i) => { const e = { rideId: i, excitement: 1, intensity: 1, nausea: 1 }; w.hooks['ride.ratings.calculate'](e); return [e.excitement, e.intensity, e.nausea]; };
+  assert.deepStrictEqual(rate(2), [800, 90, 0]);                         // hotels are not boosted by hotels
+  w.rides.push({ object: { identifier: 'rhys.ride.paris_tower' }, vehicles: [], stations: [] });
+  assert.deepStrictEqual(rate(3), [820, 300, 40]);                       // any hotel type gives the resort buzz
+  for (const [id, r] of [['rhys.ride.palm_bay_resort', [700, 60, 0]], ['rhys.ride.castle_keep', [750, 120, 0]]]) {
+    w.rides.push(mkHotel(id)); assert.deepStrictEqual(rate(w.rides.length - 1), r);
+  }
 });
 
 console.log(`\n${passed} tests passed`);

@@ -13,6 +13,9 @@ Ratings
 - **Neon Cirque Arena:** excitement 6.90, intensity 3.30, nausea 0.30.
 - **Scream Factory:** excitement 8.20, intensity 6.80, nausea 1.60.
 - **Thrill hub:** each different pack thrill building in the park adds +0.40 excitement to every pack thrill building (max +0.80).
+- **Landmarks:** Golden Pyramid exc 7.40 / int 2.80 / nausea 0.20; Paris Tower exc 8.00 / int 3.00 / nausea 0.40. Both in the park: +0.50 excitement each (world tour).
+- **Hotels:** Roadside Inn exc 4.50, Grand Skyline 6.50, Palm Bay Resort 7.00, Castle Keep 7.50, Orbit Sky 8.00 (all low intensity). Any hotel adds +0.20 excitement to every thrill and landmark building.
+- **Coasters:** Apex Hypercoaster and Volt LIM Launch Coaster keep their track ratings and add +0.40 per distinct thrill building (max +0.80).
 - **Selfie Booth buzz:** every ride within 10 tiles gets +0.20 excitement per booth (max 2).
 
 Guests inside a building
@@ -20,6 +23,10 @@ Guests inside a building
 - **Arcade:** happier, hungrier and thirstier; 8+ guests inside one arcade is a tournament crowd with an extra happiness boost.
 
 - **Thrill buildings:** per second, the dome adds happiness and queasiness, the circus adds lots of happiness and a little energy, the factory adds energy and queasiness.
+
+Hotels (guests queue to check in)
+- Guests inside rest: energy back up, happier, less queasy (the resort is happiest, Orbit Sky gives the most energy).
+- An open hotel welcomes a new guest on its entrance path while the park is 10 under its guest cap: Roadside Inn every 30 s (70% starting cash), Grand Skyline and Palm Bay and Castle Keep every 25 s, Orbit Sky every 20 s (170% cash). Experimental: the guests are created through the plugin API. Set `hotelSpawn: false` in `CONFIG` to turn it off.
 
 Stall bonuses (guest buys the item within 5 tiles of the matching stall)
 - **Munchkin Munch Kiosk:** juice settles the stomach, cookies make guests thirsty, juice then cookie (or the reverse) within 90 seconds is a "munchkin meal".

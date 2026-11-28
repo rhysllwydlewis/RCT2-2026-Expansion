@@ -210,6 +210,40 @@ class Pyramid(Prim):
         return best, bn[0], bn[1], bn[2]
 
 
+
+class Frustum(Prim):
+    """Square frustum: half-size a0 at z0 to a1 at z1. back=True returns the far wall
+    (normal flipped) so hollow lattices show their inside."""
+
+    def __init__(self, c, a0, a1, z0, z1, shader, back=False):
+        super().__init__(shader)
+        self.c, self.a0, self.a1, self.z0, self.z1, self.back = c, a0, a1, z0, z1, back
+
+    def hit(self, p0, d):
+        m = (self.a1 - self.a0) / (self.z1 - self.z0)
+        qx, qy = p0[0] - self.c[0], p0[1] - self.c[1]
+        pz = p0[2]
+        best = np.full(p0[0].shape, NEG if not self.back else 1e9)
+        bn = [np.zeros(p0[0].shape) for _ in range(3)]
+        n = math.sqrt(1 + m * m)
+        for sx, sy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            den = sx * d[0] + sy * d[1] - m * d[2]
+            with np.errstate(divide='ignore', invalid='ignore'):
+                t = (self.a0 + m * (pz - self.z0) - sx * qx - sy * qy) / den
+            hx, hy, hz = qx + t * d[0], qy + t * d[1], pz + t * d[2]
+            lim = self.a0 + m * (hz - self.z0)
+            inside = (np.abs(hy) if sx != 0 else np.abs(hx)) <= lim + 1e-6
+            good = inside & (hz >= self.z0) & (hz <= self.z1) & np.isfinite(t)
+            upd = good & ((t > best) if not self.back else (t < best))
+            best = np.where(upd, t, best)
+            f = -1.0 if self.back else 1.0
+            bn[0] = np.where(upd, f * sx / n, bn[0])
+            bn[1] = np.where(upd, f * sy / n, bn[1])
+            bn[2] = np.where(upd, f * (-m) / n, bn[2])
+        if self.back:
+            best = np.where(best > 1e8, NEG, best)
+        return best, bn[0], bn[1], bn[2]
+
 def render(w, h, ox, oy, rot, prims, ambient=0.56, diffuse=0.62, outline=True):
     ys, xs = np.mgrid[0:h, 0:w].astype(float)
     u = xs - ox + 0.5
@@ -244,28 +278,64 @@ def render(w, h, ox, oy, rot, prims, ambient=0.56, diffuse=0.62, outline=True):
     hy_all = p0[1] + best_t * d[1]
     hz_all = p0[2] + best_t * d[2]
     L = LIGHT
-    # pixels whose shader returns None are re-cast without that primitive (up to a few layers)
+    # pixels whose shader returns None (cut-outs) are peeled: the surface is skipped for that pixel
+    # and the next nearest one is tried, a few layers deep.
     alive = best_id >= 0
-    todo = np.argwhere(alive)
-    skip = {}
-    for yy, xx in todo:
-        pid = best_id[yy, xx]
-        px_, py_, pz_ = hx_all[yy, xx], hy_all[yy, xx], hz_all[yy, xx]
-        nx_, ny_, nz_ = nxs[yy, xx], nys[yy, xx], nzs[yy, xx]
-        res = prims[pid].shader(px_, py_, pz_, nx_, ny_, nz_)
-        if res is None:
-            # find the next surface for this single pixel
-            res, info = _recast(prims, (p0[0][yy, xx], p0[1][yy, xx], p0[2][yy, xx]), d, {pid})
-            if res is None:
-                alive[yy, xx] = False
-                continue
-            nx_, ny_, nz_ = info
+    todo = [tuple(v) for v in np.argwhere(alive)]
+    pending = []                                      # (yy, xx, pid, px, py, pz, nx, ny, nz)
+
+    def paint(yy, xx, res, nx_, ny_, nz_):
         emit = res[3] if len(res) > 3 else 0.0
-        rr, gg, bb = res[0], res[1], res[2]
         vx, vy = _rot_arr(rot, np.array(nx_), np.array(ny_))
         f = ambient + diffuse * max(0.0, float(vx) * L[0] + float(vy) * L[1] + nz_ * L[2])
         f = f * (1 - emit) + 1.0 * emit
-        img[yy, xx] = (min(255, int(rr * f)), min(255, int(gg * f)), min(255, int(bb * f)), 255)
+        img[yy, xx] = (min(255, int(res[0] * f)), min(255, int(res[1] * f)), min(255, int(res[2] * f)), 255)
+
+    for yy, xx in todo:
+        pid = best_id[yy, xx]
+        nx_, ny_, nz_ = nxs[yy, xx], nys[yy, xx], nzs[yy, xx]
+        res = prims[pid].shader(hx_all[yy, xx], hy_all[yy, xx], hz_all[yy, xx], nx_, ny_, nz_)
+        if res is None:
+            pending.append((yy, xx, pid))
+        else:
+            paint(yy, xx, res, nx_, ny_, nz_)
+    if pending:
+        ys_ = np.array([q[0] for q in pending])
+        xs_ = np.array([q[1] for q in pending])
+        skip = np.zeros((len(prims), len(pending)), dtype=bool)
+        for k, q in enumerate(pending):
+            skip[q[2], k] = True
+        sub = (p0[0][ys_, xs_], p0[1][ys_, xs_], p0[2][ys_, xs_])
+        live = np.ones(len(pending), dtype=bool)
+        alive[ys_, xs_] = False
+        for _layer in range(6):
+            if not live.any():
+                break
+            bt = np.full(len(pending), NEG)
+            bi = np.full(len(pending), -1)
+            bnx, bny, bnz = np.zeros(len(pending)), np.zeros(len(pending)), np.zeros(len(pending))
+            for i, p in enumerate(prims):
+                t, nx, ny, nz = p.hit(sub, d)
+                t = np.where(skip[i], NEG, t)
+                upd = t > bt
+                bt = np.where(upd, t, bt)
+                bi = np.where(upd, i, bi)
+                bnx, bny, bnz = np.where(upd, nx, bnx), np.where(upd, ny, bny), np.where(upd, nz, bnz)
+            for k in np.nonzero(live)[0]:
+                if bi[k] < 0 or bt[k] <= NEG / 2:
+                    live[k] = False
+                    continue
+                px_ = sub[0][k] + bt[k] * d[0]
+                py_ = sub[1][k] + bt[k] * d[1]
+                pz_ = sub[2][k] + bt[k] * d[2]
+                res = prims[bi[k]].shader(px_, py_, pz_, bnx[k], bny[k], bnz[k])
+                if res is None:
+                    skip[bi[k], k] = True
+                else:
+                    live[k] = False
+                    alive[ys_[k], xs_[k]] = True
+                    best_t[ys_[k], xs_[k]] = bt[k]
+                    paint(ys_[k], xs_[k], res, bnx[k], bny[k], bnz[k])
 
     out = Image.fromarray(img, 'RGBA').copy()
     if outline:

@@ -14,6 +14,9 @@ water entries, because `tools/scripts/build.mjs` only keeps exact palette matche
 
 The script also rewrites the `images` array (sizes and offsets) in each `object.json`.
 
+`make_landmarks.py` draws the Golden Pyramid, the curved Paris Tower and five hotels (same ray caster);
+`make_coasters.py` writes the two coaster objects, which re-use the vanilla RCT2 train sprites.
+
 `make_thrills.py` draws the three thrill buildings (Hologram Dome 4D, Neon Cirque Arena, Scream Factory)
 with `raytrace.py`, a small numpy ray caster that renders all four rotations from one 3D description:
 
