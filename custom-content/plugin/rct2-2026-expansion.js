@@ -37,7 +37,7 @@
  *   - Hotel: guests queue to check in, then rest: energy back up, happier, less queasy.
  *     Every hotel also lifts the excitement of every thrill and landmark building by +0.20 (a resort
  *     park draws bigger crowds), and, if CONFIG.hotelSpawn is on, an open hotel welcomes a
- *     new guest onto its entrance path every spawnEvery seconds (Roadside Inn 30, Grand and
+ *     new guest onto its exit path every spawnEvery seconds (Roadside Inn 30, Grand and
  *     Palm Bay 25, Castle Keep 25, Orbit Sky 20) while the park is under its guest cap;
  *     richer hotels send richer guests (experimental: the guests are created by the plugin API, not the park gate).
  *
@@ -105,7 +105,7 @@ var CONFIG = {
     maxLandmarkHub: 2,
     hotelBuzz: 20,              // +0.20 for every pack building (not the hotel) when a hotel exists
 
-    // Experimental: hotels create arriving guests on their entrance path.
+    // Experimental: hotels create arriving guests on the footpath by their exit.
     hotelSpawn: true,
     // (each hotel type has its own arrival rate and cash in THRILLS)
     hotelSpawnMargin: 10,       // stay this far under the park's suggested guest maximum
@@ -474,7 +474,44 @@ function updateThrills() {
 }
 
 /**
- * Experimental: an open hotel creates a guest on its entrance path every hotelSpawnSeconds
+ * A flat footpath tile next to the ride's exit (preferred, like a guest leaving the ride) or
+ * entrance, where a new guest can land. Returns null when there is none, so nothing spawns
+ * rather than dropping a guest into thin air.
+ * @param {RideStation} station
+ * @returns {{x: number, y: number, z: number} | null}
+ */
+function spawnSpot(station) {
+    var doors = [station.exit, station.entrance];
+    var around = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    for (var d = 0; d < doors.length; d++) {
+        var door = doors[d];
+        if (!door) {
+            continue;
+        }
+        var tx = Math.floor(door.x / 32);
+        var ty = Math.floor(door.y / 32);
+        for (var pass = 0; pass < 2; pass++) {
+            for (var a = 0; a < around.length; a++) {
+                var tile = map.getTile(tx + around[a][0], ty + around[a][1]);
+                for (var i = 0; i < tile.numElements; i++) {
+                    var el = tile.getElement(i);
+                    if (el.type !== 'footpath' || el.slopeDirection !== null || Math.abs(el.baseZ - door.z) > 8) {
+                        continue;
+                    }
+                    // first pass: ordinary paths only; second pass: queue paths too
+                    if (pass === 0 && el.isQueue) {
+                        continue;
+                    }
+                    return { x: (tx + around[a][0]) * 32 + 16, y: (ty + around[a][1]) * 32 + 16, z: el.baseZ };
+                }
+            }
+        }
+    }
+    return null;
+}
+
+/**
+ * Experimental: an open hotel creates a guest on the footpath beside its exit every spawnEvery seconds
  * while the park is below its guest cap. The guest is created through the plugin API, so every
  * field a normal arrival would have is filled in here.
  */
@@ -494,11 +531,11 @@ function updateHotels() {
                 continue;
             }
             var st = hotel.stations;
-            var door = st && st.length > 0 ? st[0].entrance : null;
-            if (!door) {
-                continue;
+            var spot = st && st.length > 0 ? spawnSpot(st[0]) : null;
+            if (!spot) {
+                continue;                               // no footpath by the doors yet
             }
-            var made = map.createEntity('guest', { x: door.x + 16, y: door.y + 16, z: door.z });
+            var made = map.createEntity('guest', { x: spot.x, y: spot.y, z: spot.z });
             if (!made) {
                 continue;                               // no free entity slots
             }
@@ -506,8 +543,8 @@ function updateHotels() {
             guest.cash = Math.max(200, Math.round(park.guestInitialCash * spec.cashMult));
             guest.happiness = Math.min(255, park.guestInitialHappiness + 20);
             guest.happinessTarget = guest.happiness;
-            guest.energy = 200;
-            guest.energyTarget = 200;
+            guest.energy = 128;                   // the engine caps energy at 128
+            guest.energyTarget = 170;
             guest.hunger = 190;
             guest.thirst = 190;
             guest.nausea = 0;

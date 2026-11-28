@@ -14,6 +14,7 @@ function world() {
   const rides = [play, other];
   const park = { cash: 5000, guests: 100, suggestedGuestMaximum: 500, guestInitialCash: 600, guestInitialHappiness: 180 };
   const created = [];
+  const tiles = {};                                   // 'tx,ty' -> footpath elements
   const stall = (id, x, y) => ({ object: { identifier: id }, vehicles: [], stations: [{ start: { x, y } }] });
   const arcade = { object: { identifier: 'rhys.ride.esports_arcade' }, vehicles: [901], stations: [] };
   const arcadeCar = { id: 901, guests: [] };
@@ -24,6 +25,7 @@ function world() {
     map: {
       get rides() { return rides; },
       getRide: (id) => rides[id],
+      getTile: (x, y) => { const els = tiles[x + ',' + y] || []; return { numElements: els.length, getElement: (i) => els[i], elements: els }; },
       getEntity: (id) => (id === 900 ? car : id === 901 ? arcadeCar : guests[id]),
       createEntity: (type, init) => { const g = mk(5000 + created.length, init); g.type = type; guests[g.id] = g; created.push(g); return g; },
       getAllEntities: (t) => (t === 'guest' ? Object.values(guests) : []),
@@ -33,7 +35,7 @@ function world() {
   vm.createContext(ctx); vm.runInContext(src, ctx);
   meta.main();
   const tick = (n = 40) => { for (let i = 0; i < n; i++) hooks['interval.tick'](); };
-  return { meta, hooks, guests, mk, car, play, kiosk, rides, tick, park, stall, arcade, arcadeCar, created };
+  return { meta, hooks, guests, mk, car, play, kiosk, rides, tick, park, stall, arcade, arcadeCar, created, tiles };
 }
 
 let passed = 0;
@@ -382,22 +384,28 @@ t('hotel guests rest; landmark guests are happy', () => {
   assert.deepStrictEqual(f(w.guests[301]), [105, 99, 60]);
 });
 
-t('hotel welcomes guests on its entrance path only when open and under the cap', () => {
+t('hotel welcomes guests onto a flat footpath by its doors, only when open and under the cap', () => {
   const w = world();
   const hotel = { object: { identifier: 'rhys.ride.grand_hotel' }, vehicles: [], status: 'open',
-    stations: [{ start: { x: 320, y: 320 }, entrance: { x: 352, y: 320, z: 16, direction: 0 } }] };
+    stations: [{ start: { x: 320, y: 320 }, entrance: { x: 352, y: 320, z: 16, direction: 0 }, exit: { x: 352, y: 352, z: 16, direction: 0 } }] };
   w.rides.push(hotel);
-  w.tick(40 * 24); assert.strictEqual(w.created.length, 0);          // not yet 25 seconds
-  w.tick(40);
-  assert.strictEqual(w.created.length, 1);
-  const g = w.created[0];
+  const step = () => w.tick(40 * 25);                                // one arrival slot for a 25 s hotel
+  step(); assert.strictEqual(w.created.length, 0);                   // no footpath by the doors: nothing spawns
+  w.tiles['10,11'] = [{ type: 'footpath', isQueue: false, slopeDirection: 1, baseZ: 16 }];       // sloped: skipped
+  w.tiles['11,10'] = [{ type: 'footpath', isQueue: false, slopeDirection: null, baseZ: 64 }];    // wrong height: skipped
+  w.tiles['12,11'] = [{ type: 'footpath', isQueue: true, slopeDirection: null, baseZ: 16 }];
+  step(); assert.strictEqual(w.created.length, 1);                   // the queue path is the fallback
+  assert.deepStrictEqual([w.created[0].x, w.created[0].y, w.created[0].z], [12 * 32 + 16, 11 * 32 + 16, 16]);
+  w.tiles['11,12'] = [{ type: 'footpath', isQueue: false, slopeDirection: null, baseZ: 16 }];    // an ordinary path wins
+  step(); assert.strictEqual(w.created.length, 2);
+  const g = w.created[1];
   assert.strictEqual(g.type, 'guest');
-  assert.deepStrictEqual([g.x, g.y, g.z], [368, 336, 16]);
-  assert.ok(g.cash === 780 && g.maxIntensity >= 8 && g.energy === 200 && g.happiness === 200 && g.minIntensity === 0);
-  hotel.status = 'closed'; w.tick(40 * 25); assert.strictEqual(w.created.length, 1);
-  hotel.status = 'open'; w.park.guests = 495; w.tick(40 * 25); assert.strictEqual(w.created.length, 1);   // at the cap
-  w.park.guests = 100; w.tick(40 * 25); assert.strictEqual(w.created.length, 2);
-  w.rides.push(Object.assign({}, hotel)); w.tick(40 * 25); assert.strictEqual(w.created.length, 4);        // two hotels
+  assert.deepStrictEqual([g.x, g.y, g.z], [11 * 32 + 16, 12 * 32 + 16, 16]);
+  assert.ok(g.cash === 780 && g.maxIntensity >= 8 && g.energy === 128 && g.happiness === 200 && g.minIntensity === 0);
+  hotel.status = 'closed'; step(); assert.strictEqual(w.created.length, 2);
+  hotel.status = 'open'; w.park.guests = 495; step(); assert.strictEqual(w.created.length, 2);   // at the cap
+  w.park.guests = 100; step(); assert.strictEqual(w.created.length, 3);
+  w.rides.push(Object.assign({}, hotel)); step(); assert.strictEqual(w.created.length, 5);        // two hotels
 });
 
 t('signature coasters keep their track ratings and gain +0.40 per distinct thrill building', () => {
@@ -415,7 +423,8 @@ t('signature coasters keep their track ratings and gain +0.40 per distinct thril
 t('hotel types differ: arrival rate and cash, every type rests guests and buzzes landmarks', () => {
   const w = world();
   const mkHotel = (id) => ({ object: { identifier: id }, vehicles: [], status: 'open',
-    stations: [{ start: { x: 320, y: 320 }, entrance: { x: 352, y: 320, z: 16, direction: 0 } }] });
+    stations: [{ start: { x: 320, y: 320 }, entrance: { x: 352, y: 320, z: 16, direction: 0 }, exit: { x: 352, y: 352, z: 16, direction: 0 } }] });
+  w.tiles['11,12'] = [{ type: 'footpath', isQueue: false, slopeDirection: null, baseZ: 16 }];
   w.rides.push(mkHotel('rhys.ride.roadside_inn'));                       // every 30 s, cash 0.7x
   w.tick(40 * 30); assert.strictEqual(w.created.length, 1); assert.strictEqual(w.created[0].cash, 420);
   w.rides.length = 2; w.created.length = 0;
