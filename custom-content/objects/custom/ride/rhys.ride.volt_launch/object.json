@@ -1,0 +1,135 @@
+{
+    "id": "rhys.ride.volt_launch",
+    "authors": [
+        "Rhys Lewis"
+    ],
+    "version": "1.0",
+    "sourceGame": "custom",
+    "objectType": "ride",
+    "properties": {
+        "type": "lim_launched_rc",
+        "category": "rollercoaster",
+        "limitAirTimeBonus": true,
+        "minCarsPerTrain": 3,
+        "maxCarsPerTrain": 7,
+        "defaultCar": 1,
+        "headCars": 0,
+        "carColours": [
+            [
+                [
+                    "bright_purple",
+                    "light_blue",
+                    "yellow"
+                ]
+            ],
+            [
+                [
+                    "black",
+                    "bright_green",
+                    "white"
+                ]
+            ],
+            [
+                [
+                    "bright_pink",
+                    "black",
+                    "yellow"
+                ]
+            ]
+        ],
+        "cars": [
+            {
+                "rotationFrameMask": 31,
+                "spacing": 244048,
+                "mass": 540,
+                "numSeats": 4,
+                "numSeatRows": 2,
+                "frictionSoundId": 2,
+                "soundRange": 2,
+                "drawOrder": 9,
+                "frames": {
+                    "flat": true,
+                    "gentleSlopes": true,
+                    "steepSlopes": true,
+                    "verticalSlopes": true,
+                    "diagonalSlopes": true,
+                    "flatBanked": true,
+                    "inlineTwists": true,
+                    "flatToGentleSlopeBankedTransitions": true,
+                    "diagonalGentleSlopeBankedTransitions": true,
+                    "gentleSlopeBankedTransitions": true,
+                    "gentleSlopeBankedTurns": true,
+                    "flatToGentleSlopeWhileBankedTransitions": true,
+                    "corkscrews": true,
+                    "restraintAnimation": true
+                },
+                "hasAdditionalColour2": true,
+                "hasAdditionalColour1": true,
+                "hasScreamingRiders": true,
+                "loadingPositions": [
+                    5,
+                    3,
+                    -7,
+                    -9
+                ]
+            },
+            {
+                "rotationFrameMask": 31,
+                "spacing": 244048,
+                "mass": 450,
+                "numSeats": 4,
+                "numSeatRows": 2,
+                "frictionSoundId": 2,
+                "soundRange": 2,
+                "drawOrder": 9,
+                "frames": {
+                    "flat": true,
+                    "gentleSlopes": true,
+                    "steepSlopes": true,
+                    "verticalSlopes": true,
+                    "diagonalSlopes": true,
+                    "flatBanked": true,
+                    "inlineTwists": true,
+                    "flatToGentleSlopeBankedTransitions": true,
+                    "diagonalGentleSlopeBankedTransitions": true,
+                    "gentleSlopeBankedTransitions": true,
+                    "gentleSlopeBankedTurns": true,
+                    "flatToGentleSlopeWhileBankedTransitions": true,
+                    "corkscrews": true,
+                    "restraintAnimation": true
+                },
+                "hasAdditionalColour2": true,
+                "hasAdditionalColour1": true,
+                "hasScreamingRiders": true,
+                "loadingPositions": [
+                    7,
+                    9,
+                    -3,
+                    -1
+                ]
+            }
+        ],
+        "buildMenuPriority": 0,
+        "ratingMultiplier": {
+            "excitement": 20,
+            "intensity": 8
+        }
+    },
+    "images": [
+        "$RCT2:OBJDATA/PREMT1.DAT[0..5042]"
+    ],
+    "strings": {
+        "name": {
+            "en-GB": "Volt LIM Launch Coaster",
+            "en-US": "Volt LIM Launch Coaster"
+        },
+        "description": {
+            "en-GB": "Electric-neon trains fired off the line by magnets: short, savage and loud",
+            "en-US": "Electric-neon trains fired off the line by magnets: short, savage and loud"
+        },
+        "capacity": {
+            "en-GB": "4 passengers per car",
+            "en-US": "4 passengers per car"
+        }
+    }
+}

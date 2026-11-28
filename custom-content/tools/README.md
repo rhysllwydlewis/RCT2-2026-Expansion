@@ -14,4 +14,17 @@ water entries, because `tools/scripts/build.mjs` only keeps exact palette matche
 
 The script also rewrites the `images` array (sizes and offsets) in each `object.json`.
 
-The game logic lives in `custom-plugin/` (see its README).
+`make_landmarks.py` draws the Golden Pyramid, the curved Paris Tower and five hotels (same ray caster);
+`make_coasters.py` writes the two coaster objects, which re-use the vanilla RCT2 train sprites.
+
+`make_thrills.py` draws the three thrill buildings (Hologram Dome 4D, Neon Cirque Arena, Scream Factory)
+with `raytrace.py`, a small numpy ray caster that renders all four rotations from one 3D description:
+
+    python3 -I tools/make_thrills.py objects
+
+`make_2026.py` draws the seven 2026 objects (bubble tea, coffee van, plant grill, selfie booth,
+app point, cash point, VR & esports arcade) and writes their `object.json` files:
+
+    python3 -I tools/make_2026.py objects
+
+The game logic lives in `plugin/` (see its README).

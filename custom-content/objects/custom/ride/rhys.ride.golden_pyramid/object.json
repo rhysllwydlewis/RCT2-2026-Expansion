@@ -1,0 +1,319 @@
+{
+    "id": "rhys.ride.golden_pyramid",
+    "authors": [
+        "Rhys Lewis"
+    ],
+    "version": "1.0",
+    "sourceGame": "custom",
+    "objectType": "ride",
+    "properties": {
+        "type": "3d_cinema",
+        "category": "gentle",
+        "tabScale": 0.5,
+        "hasShelter": true,
+        "carsPerFlatRide": 1,
+        "carColours": [
+            [
+                [
+                    "yellow",
+                    "dark_blue",
+                    "black"
+                ]
+            ]
+        ],
+        "cars": {
+            "spacing": 139456,
+            "mass": 200,
+            "numSeats": 30,
+            "seatsInPairs": false,
+            "spriteWidth": 55,
+            "spriteHeightNegative": 68,
+            "spriteHeightPositive": 28,
+            "carVisual": 1,
+            "drawOrder": 6,
+            "frames": {
+                "flat": true
+            },
+            "recalculateSpriteBounds": true,
+            "hasAdditionalColour1": true,
+            "numSegments": 0,
+            "loadingWaypoints": [
+                [
+                    [
+                        40,
+                        40
+                    ],
+                    [
+                        -40,
+                        40
+                    ],
+                    [
+                        -36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        -40,
+                        -40
+                    ],
+                    [
+                        -36,
+                        0
+                    ],
+                    [
+                        -36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        -36,
+                        0
+                    ],
+                    [
+                        -36,
+                        0
+                    ],
+                    [
+                        -36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        -40,
+                        40
+                    ],
+                    [
+                        -36,
+                        0
+                    ],
+                    [
+                        -36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        40,
+                        40
+                    ],
+                    [
+                        0,
+                        36
+                    ],
+                    [
+                        0,
+                        36
+                    ]
+                ],
+                [
+                    [
+                        40,
+                        -40
+                    ],
+                    [
+                        40,
+                        40
+                    ],
+                    [
+                        0,
+                        36
+                    ]
+                ],
+                [
+                    [
+                        -40,
+                        40
+                    ],
+                    [
+                        0,
+                        36
+                    ],
+                    [
+                        0,
+                        36
+                    ]
+                ],
+                [
+                    [
+                        0,
+                        36
+                    ],
+                    [
+                        0,
+                        36
+                    ],
+                    [
+                        0,
+                        36
+                    ]
+                ],
+                [
+                    [
+                        36,
+                        0
+                    ],
+                    [
+                        36,
+                        0
+                    ],
+                    [
+                        36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        40,
+                        -40
+                    ],
+                    [
+                        36,
+                        0
+                    ],
+                    [
+                        36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        -40,
+                        -40
+                    ],
+                    [
+                        40,
+                        -40
+                    ],
+                    [
+                        36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        40,
+                        40
+                    ],
+                    [
+                        36,
+                        0
+                    ],
+                    [
+                        36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        40,
+                        -40
+                    ],
+                    [
+                        0,
+                        -36
+                    ],
+                    [
+                        0,
+                        -36
+                    ]
+                ],
+                [
+                    [
+                        0,
+                        -36
+                    ],
+                    [
+                        0,
+                        -36
+                    ],
+                    [
+                        0,
+                        -36
+                    ]
+                ],
+                [
+                    [
+                        -40,
+                        -40
+                    ],
+                    [
+                        0,
+                        -36
+                    ],
+                    [
+                        0,
+                        -36
+                    ]
+                ],
+                [
+                    [
+                        -40,
+                        40
+                    ],
+                    [
+                        -40,
+                        -40
+                    ],
+                    [
+                        0,
+                        -36
+                    ]
+                ]
+            ]
+        }
+    },
+    "images": [
+        {
+            "path": "images/preview0.png",
+            "x": 0,
+            "y": 0
+        },
+        {
+            "path": "images/preview1.png",
+            "x": 0,
+            "y": 0
+        },
+        {
+            "path": "images/preview2.png",
+            "x": 0,
+            "y": 0
+        },
+        {
+            "path": "images/0.png",
+            "x": -104,
+            "y": -128
+        },
+        {
+            "path": "images/1.png",
+            "x": -104,
+            "y": -128
+        },
+        {
+            "path": "images/2.png",
+            "x": -104,
+            "y": -128
+        },
+        {
+            "path": "images/3.png",
+            "x": -104,
+            "y": -128
+        }
+    ],
+    "strings": {
+        "name": {
+            "en-GB": "Golden Pyramid Experience",
+            "en-US": "Golden Pyramid Experience"
+        },
+        "description": {
+            "en-GB": "A glass pyramid with a sphinx at the door and a beam of light you can see for miles",
+            "en-US": "A glass pyramid with a sphinx at the door and a beam of light you can see for miles"
+        },
+        "capacity": {
+            "en-GB": "30 guests",
+            "en-US": "30 guests"
+        }
+    }
+}

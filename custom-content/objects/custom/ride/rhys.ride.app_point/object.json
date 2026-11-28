@@ -1,0 +1,88 @@
+{
+    "id": "rhys.ride.app_point",
+    "authors": [
+        "Rhys Lewis"
+    ],
+    "version": "1.0",
+    "sourceGame": "custom",
+    "objectType": "ride",
+    "properties": {
+        "type": "information_kiosk",
+        "category": "stall",
+        "clearance": 64,
+        "sells": [
+            "map",
+            "umbrella"
+        ],
+        "disablePainting": true,
+        "carsPerFlatRide": 1,
+        "carColours": [
+            [
+                [
+                    "black",
+                    "black",
+                    "black"
+                ]
+            ]
+        ],
+        "cars": {
+            "spacing": 139456,
+            "spriteWidth": 1,
+            "spriteHeightNegative": 1,
+            "spriteHeightPositive": 1,
+            "carVisual": 1,
+            "drawOrder": 6,
+            "frames": {
+                "flat": true
+            },
+            "recalculateSpriteBounds": true
+        }
+    },
+    "images": [
+        {
+            "path": "images/preview0.png",
+            "x": 0,
+            "y": 0
+        },
+        {
+            "path": "images/preview1.png",
+            "x": 0,
+            "y": 0
+        },
+        {
+            "path": "images/preview2.png",
+            "x": 0,
+            "y": 0
+        },
+        {
+            "path": "images/0.png",
+            "x": -38,
+            "y": -70
+        },
+        {
+            "path": "images/1.png",
+            "x": -38,
+            "y": -70
+        },
+        {
+            "path": "images/2.png",
+            "x": -38,
+            "y": -70
+        },
+        {
+            "path": "images/3.png",
+            "x": -38,
+            "y": -70
+        }
+    ],
+    "strings": {
+        "name": {
+            "en-GB": "Park App Point",
+            "en-US": "Park App Point"
+        },
+        "description": {
+            "en-GB": "Touchscreen map and phone charging station. Guests nearby recharge and cheer up",
+            "en-US": "Touchscreen map and phone charging station. Guests nearby recharge and cheer up"
+        }
+    }
+}
