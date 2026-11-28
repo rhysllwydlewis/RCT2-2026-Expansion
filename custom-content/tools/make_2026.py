@@ -3,7 +3,7 @@
 Generates the "2026 Expansion" objects (sprites + object.json):
 
   rhys.ride.bubble_tea       1x1 drink stall   (iced tea + soy milk tea)
-  rhys.ride.flat_white_van   1x1 food stall    (coffee + doughnuts)
+  rhys.ride.flat_white_van   1x1 drink stall   (coffee + doughnuts)
   rhys.ride.plant_grill      1x1 food stall    (plant-based burgers + subs)
   rhys.ride.selfie_booth     1x1 shop          (sunglasses + hats, selfie booth)
   rhys.ride.app_point        1x1 info kiosk    (park app point, phone charging)
@@ -543,7 +543,7 @@ OBJECTS = [
          desc=('Pastel pop-up serving iced milk tea with tapioca pearls and oat-style soy milk teas',
                'Pastel pop-up serving iced milk tea with tapioca pearls and oat-style soy milk teas')),
     dict(id='rhys.ride.flat_white_van', draw=draw_coffee_van, scale=1.4,
-         props=stall_props('food_stall', ['coffee', 'doughnut']),
+         props=stall_props('drink_stall', ['coffee', 'doughnut']),
          name=('Flat White Coffee Van', 'Flat White Coffee Van'),
          desc=('Specialty coffee cart with a proper espresso machine, plus fresh doughnuts to dunk',
                'Specialty coffee cart with a proper espresso machine, plus fresh doughnuts to dunk')),

@@ -14,10 +14,10 @@ Custom objects and game logic for OpenRCT2, kept in this fork so they can grow o
 | Object | Type | What it does |
 |---|---|---|
 | Indoor Play Centre (`rhys.ride.play_centre`) | 3x3 building | Gentle, exciting family ride; guests inside get happy and hungry |
-| Munchkin Munch Kiosk (`rhys.ride.munchkin_kiosk`) | stall | Fruit juice + cookies, "munchkin meal" bonus |
+| Munchkin Munch Kiosk (`rhys.ride.munchkin_kiosk`) | food stall | Fruit juice + cookies, "munchkin meal" bonus for both bought in a row |
 | VR & Esports Arcade (`rhys.ride.esports_arcade`) | 3x3 building | Exciting, slightly nauseating VR; packed floors cheer louder |
 | Bubble Tea Stall (`rhys.ride.bubble_tea`) | drink stall | Iced tea + soy milk tea; happy, buzzing, needs the loo |
-| Flat White Coffee Van (`rhys.ride.flat_white_van`) | food stall | Coffee + doughnuts; caffeine energy, combo bonus |
+| Flat White Coffee Van (`rhys.ride.flat_white_van`) | drink stall | Coffee + doughnuts; caffeine energy, combo bonus for both bought in a row |
 | Plant-Based Grill (`rhys.ride.plant_grill`) | food stall | Burgers + subs; happier, calmer stomach, fuller |
 | Selfie Booth & Style Stall (`rhys.ride.selfie_booth`) | shop | Sunglasses + hats; rides within 10 tiles get +0.20 excitement per booth (max 2) |
 | Park App Point (`rhys.ride.app_point`) | info kiosk | Guests nearby recharge energy and happiness |

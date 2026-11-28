@@ -257,4 +257,61 @@ t('no custom objects in the park: nothing changes and nothing throws', () => {
   assert.deepStrictEqual([g.happinessTarget, g.energyTarget, g.cash, w.park.cash], [100, 100, 5, 5000]);
 });
 
+// ------------------------------------------------------------------
+// review fixes: combos need two purchases, crowds are per arcade
+// ------------------------------------------------------------------
+t('coffee + doughnut combo works as two purchases in a row, once, within the window', () => {
+  const w = world(); w.rides.push(w.stall('rhys.ride.flat_white_van', 320, 320));
+  const g = buy(w, 90, ['coffee']);
+  assert.deepStrictEqual([g.energyTarget, g.happinessTarget], [145, 110]);
+  w.tick(40 * 30);                                            // finished the coffee 30s later
+  g.items = [{ type: 'doughnut' }];                           // coffee gone, doughnut bought
+  w.tick();
+  assert.strictEqual(g.happinessTarget, 130);                 // combo bonus (+20)
+  g.items = []; w.tick(); g.items = [{ type: 'doughnut' }]; w.tick();
+  assert.strictEqual(g.happinessTarget, 130);                 // no second combo from a lone doughnut
+});
+
+t('combo expires: doughnut long after the coffee is not a combo', () => {
+  const w = world(); w.rides.push(w.stall('rhys.ride.flat_white_van', 320, 320));
+  const g = buy(w, 91, ['coffee']);
+  g.items = []; w.tick(40 * 120);                             // two minutes later
+  g.items = [{ type: 'doughnut' }]; w.tick();
+  assert.strictEqual(g.happinessTarget, 110);
+});
+
+t('munchkin meal works as juice then cookie', () => {
+  const w = world(); w.rides.push(w.kiosk);
+  const g = buy(w, 92, ['fruit_juice']);
+  assert.strictEqual(g.happinessTarget, 130);
+  g.items = []; w.tick(40 * 20); g.items = [{ type: 'cookie' }]; w.tick();
+  assert.strictEqual(g.happinessTarget, 130 + 30 + 20);       // treat + meal bonus
+});
+
+t('combo progress from another stall type does not leak (doughnut at a coffee van needs coffee)', () => {
+  const w = world(); w.rides.push(w.stall('rhys.ride.flat_white_van', 320, 320)); w.rides.push(w.kiosk);
+  const g = buy(w, 93, ['cookie']);                            // kiosk treat only
+  g.items = []; w.tick(); g.items = [{ type: 'doughnut' }]; w.tick();
+  assert.strictEqual(g.happinessTarget, 130);                  // doughnut alone: no combo, no coffee bonus
+});
+
+t('arcade crowd bonus is counted per building', () => {
+  const w = world();
+  const car2 = { id: 902, guests: [], items: [] };
+  const arcade2 = { object: { identifier: 'rhys.ride.esports_arcade' }, vehicles: [902], stations: [] };
+  w.rides.push(w.arcade, arcade2);
+  const orig = w.arcadeCar;
+  // patch getEntity indirectly by registering the second car via the shared guests table
+  w.guests[902] = car2;
+  for (let i = 100; i < 108; i++) w.guests[i] = w.mk(i);
+  orig.guests = [100, 101, 102, 103]; car2.guests = [104, 105, 106, 107];       // 4 + 4, neither is 8
+  w.tick();
+  assert.strictEqual(w.guests[100].happinessTarget, 105); assert.strictEqual(w.guests[104].happinessTarget, 105);
+  for (let i = 108; i < 112; i++) w.guests[i] = w.mk(i);
+  car2.guests = [104, 105, 106, 107, 108, 109, 110, 111];                       // 8 in one building
+  orig.guests = [100, 101, 102, 103];
+  w.tick();
+  assert.strictEqual(w.guests[104].happinessTarget, 105 + 9); assert.strictEqual(w.guests[100].happinessTarget, 110);
+});
+
 console.log(`\n${passed} tests passed`);

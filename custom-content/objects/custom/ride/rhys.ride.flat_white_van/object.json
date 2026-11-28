@@ -7,7 +7,7 @@
     "sourceGame": "custom",
     "objectType": "ride",
     "properties": {
-        "type": "food_stall",
+        "type": "drink_stall",
         "category": "stall",
         "clearance": 64,
         "sells": [

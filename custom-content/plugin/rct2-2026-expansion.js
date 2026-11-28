@@ -25,12 +25,13 @@
  * Guests inside a Play Centre / Arcade
  *   - Play Centre: happier, more energy, less nausea, work up an appetite.
  *   - Arcade: happier and hungrier / thirstier; a packed floor (8+ guests) is a
- *     tournament crowd and gets an extra happiness hit.
+ *     tournament crowd (counted per arcade) and gets an extra happiness hit.
  * Stall bonuses (guest buys the item within kioskRadius of the matching stall)
  *   - Munchkin Munch Kiosk: treat bonus; juice settles the stomach, cookies make guests
- *     thirsty, juice + cookie is a "munchkin meal".
+ *     thirsty, juice then cookie (or the reverse) within comboWindow is a "munchkin meal".
  *   - Bubble Tea: happy and buzzing on sugar, but it goes straight through them.
- *   - Flat White Van: caffeine energy; coffee + doughnut is a happy combo.
+ *   - Flat White Van (a drink stall, so thirsty guests find it): caffeine energy; coffee
+ *     and a doughnut bought one after the other (within comboWindow) is a happy combo.
  *   - Plant-Based Grill: happy, settles the stomach, fills them up.
  *   - Selfie Booth: sunglasses and hats make guests very happy.
  *   - Park App Point: buying a map gives a small happiness boost.
@@ -116,6 +117,10 @@ var CONFIG = {
     cashTopUp: 200,             // 20.00
     cashFee: 10,                // 1.00 into the park's pocket
     cashCooldown: 60,           // updates (about a minute) before the same guest can top up again
+
+    // Guests can't hold two food/drink items, so a combo is two purchases at the same stall
+    // within this many updates (about seconds).
+    comboWindow: 90,
 
     ticksPerUpdate: 40          // 1 second at normal speed
 };
@@ -257,11 +262,16 @@ function onRatings(/** @type {RideRatingsCalculateArgs} */ e) {
 // ----------------------------------------------------------------------
 // guests inside the play centre / arcade
 // ----------------------------------------------------------------------
-/** @param {string} id @returns {number[]} */
-function guestsInside(id) {
-    var ids = [];
+/**
+ * Guest ids inside each building with this object, one array per building.
+ * @param {string} id
+ * @returns {number[][]}
+ */
+function guestGroupsInside(id) {
+    var groups = [];
     var buildings = ridesOf(id);
     for (var i = 0; i < buildings.length; i++) {
+        var ids = [];
         var vehicles = buildings[i].vehicles;
         for (var v = 0; v < vehicles.length; v++) {
             var car = /** @type {Car} */ (map.getEntity(vehicles[v]));
@@ -275,44 +285,52 @@ function guestsInside(id) {
                 }
             }
         }
+        groups.push(ids);
     }
-    return ids;
+    return groups;
 }
 
 function updatePlayers() {
-    var ids = guestsInside(CONFIG.playId);
-    for (var i = 0; i < ids.length; i++) {
-        var guest = /** @type {Guest} */ (map.getEntity(ids[i]));
-        if (!guest) {
-            continue;
+    var groups = guestGroupsInside(CONFIG.playId);
+    for (var gi = 0; gi < groups.length; gi++) {
+        var ids = groups[gi];
+        for (var i = 0; i < ids.length; i++) {
+            var guest = /** @type {Guest} */ (map.getEntity(ids[i]));
+            if (!guest) {
+                continue;
+            }
+            guest.happinessTarget = clamp(guest.happinessTarget + CONFIG.playHappiness);
+            guest.energyTarget = clamp(guest.energyTarget + CONFIG.playEnergy);
+            guest.nauseaTarget = clamp(guest.nauseaTarget - CONFIG.playNauseaRelief);
+            guest.hunger = Math.max(CONFIG.appetiteFloor, guest.hunger - CONFIG.playHunger);
+            guest.thirst = Math.max(CONFIG.appetiteFloor, guest.thirst - CONFIG.playThirst);
         }
-        guest.happinessTarget = clamp(guest.happinessTarget + CONFIG.playHappiness);
-        guest.energyTarget = clamp(guest.energyTarget + CONFIG.playEnergy);
-        guest.nauseaTarget = clamp(guest.nauseaTarget - CONFIG.playNauseaRelief);
-        guest.hunger = Math.max(CONFIG.appetiteFloor, guest.hunger - CONFIG.playHunger);
-        guest.thirst = Math.max(CONFIG.appetiteFloor, guest.thirst - CONFIG.playThirst);
     }
 }
 
 function updateGamers() {
-    var ids = guestsInside(CONFIG.arcadeId);
-    var crowd = ids.length >= CONFIG.crowdSize ? CONFIG.crowdHappiness : 0;
-    for (var i = 0; i < ids.length; i++) {
-        var guest = /** @type {Guest} */ (map.getEntity(ids[i]));
-        if (!guest) {
-            continue;
+    var groups = guestGroupsInside(CONFIG.arcadeId);
+    for (var gi = 0; gi < groups.length; gi++) {
+        var ids = groups[gi];
+        // the tournament crowd is counted per arcade, not across the whole park
+        var crowd = ids.length >= CONFIG.crowdSize ? CONFIG.crowdHappiness : 0;
+        for (var i = 0; i < ids.length; i++) {
+            var guest = /** @type {Guest} */ (map.getEntity(ids[i]));
+            if (!guest) {
+                continue;
+            }
+            guest.happinessTarget = clamp(guest.happinessTarget + CONFIG.arcadeHappiness + crowd);
+            guest.hunger = Math.max(CONFIG.appetiteFloor, guest.hunger - CONFIG.arcadeHunger);
+            guest.thirst = Math.max(CONFIG.appetiteFloor, guest.thirst - CONFIG.arcadeThirst);
         }
-        guest.happinessTarget = clamp(guest.happinessTarget + CONFIG.arcadeHappiness + crowd);
-        guest.hunger = Math.max(CONFIG.appetiteFloor, guest.hunger - CONFIG.arcadeHunger);
-        guest.thirst = Math.max(CONFIG.appetiteFloor, guest.thirst - CONFIG.arcadeThirst);
     }
 }
 
 // ----------------------------------------------------------------------
 // stall bonuses
 // ----------------------------------------------------------------------
-/** @param {Guest} guest @param {number} bought */
-function applyTreat(guest, bought) {
+/** @param {Guest} guest @param {number} bought @param {boolean} combo */
+function applyTreat(guest, bought, combo) {
     guest.happinessTarget = clamp(guest.happinessTarget + CONFIG.treatHappiness);
     guest.energyTarget = clamp(guest.energyTarget + CONFIG.treatEnergy);
     if (bought & JUICE) {
@@ -322,7 +340,7 @@ function applyTreat(guest, bought) {
     if (bought & COOKIE) {
         guest.thirst = Math.max(CONFIG.appetiteFloor, guest.thirst - CONFIG.cookieThirst);
     }
-    if ((bought & (JUICE | COOKIE)) === (JUICE | COOKIE)) {
+    if (combo) {
         guest.happinessTarget = clamp(guest.happinessTarget + CONFIG.mealHappiness);
     }
 }
@@ -334,13 +352,13 @@ function applyTea(guest) {
     guest.toilet = clamp(guest.toilet + CONFIG.teaToilet);
 }
 
-/** @param {Guest} guest @param {number} bought */
-function applyCoffee(guest, bought) {
+/** @param {Guest} guest @param {number} bought @param {boolean} combo */
+function applyCoffee(guest, bought, combo) {
     if (bought & COFFEE) {
         guest.energyTarget = clamp(guest.energyTarget + CONFIG.coffeeEnergy);
         guest.happinessTarget = clamp(guest.happinessTarget + CONFIG.coffeeHappiness);
     }
-    if ((bought & (COFFEE | DOUGHNUT)) === (COFFEE | DOUGHNUT)) {
+    if (combo) {
         guest.happinessTarget = clamp(guest.happinessTarget + CONFIG.comboHappiness);
     }
 }
@@ -364,12 +382,12 @@ function applyMap(guest) {
 
 /** One entry per stall: which items count, where, and what they do. */
 var STALLS = [
-    { id: CONFIG.kioskId, mask: JUICE | COOKIE, apply: applyTreat },
-    { id: CONFIG.teaId, mask: TEA, apply: applyTea },
-    { id: CONFIG.coffeeId, mask: COFFEE | DOUGHNUT, apply: applyCoffee },
-    { id: CONFIG.grillId, mask: GRILL, apply: applyGrill },
-    { id: CONFIG.selfieId, mask: STYLE, apply: applyStyle },
-    { id: CONFIG.appId, mask: MAP, apply: applyMap }
+    { id: CONFIG.kioskId, mask: JUICE | COOKIE, combo: JUICE | COOKIE, apply: applyTreat },
+    { id: CONFIG.teaId, mask: TEA, combo: 0, apply: applyTea },
+    { id: CONFIG.coffeeId, mask: COFFEE | DOUGHNUT, combo: COFFEE | DOUGHNUT, apply: applyCoffee },
+    { id: CONFIG.grillId, mask: GRILL, combo: 0, apply: applyGrill },
+    { id: CONFIG.selfieId, mask: STYLE, combo: 0, apply: applyStyle },
+    { id: CONFIG.appId, mask: MAP, combo: 0, apply: applyMap }
 ];
 
 /** Which tracked items a guest is holding, as a bitmask. */
@@ -385,8 +403,17 @@ function itemMask(/** @type {Guest} */ guest) {
     return mask;
 }
 
+/** Seconds of play since the plugin loaded (one per update). */
+var seconds = 0;
+
 /** @type {{[id: number]: number}} */
 var lastItems = {};
+
+/**
+ * Per stall, the combo items a guest bought recently: stallIndex -> guestId -> {mask, at}.
+ * @type {{[stall: number]: {[id: number]: {mask: number, at: number}}}}
+ */
+var recentBuys = {};
 
 function updatePurchases() {
     var spots = [];
@@ -406,17 +433,39 @@ function updatePurchases() {
                 for (var k = 0; k < STALLS.length; k++) {
                     var mine = bought & STALLS[k].mask;
                     if (mine && spots[k].length > 0 && within(spots[k], guest, CONFIG.kioskRadius)) {
-                        STALLS[k].apply(guest, mine);
+                        var combo = false;
+                        var want = STALLS[k].combo;
+                        if (want) {
+                            var book = recentBuys[k] || (recentBuys[k] = {});
+                            var rec = book[guest.id];
+                            var held = rec && seconds - rec.at <= CONFIG.comboWindow ? rec.mask : 0;
+                            var together = (held | mine) & want;
+                            if (together === want) {
+                                combo = true;
+                                delete book[guest.id];
+                            } else {
+                                book[guest.id] = { mask: together, at: seconds };
+                            }
+                        }
+                        STALLS[k].apply(guest, mine, combo);
                     }
                 }
             }
         }
         lastItems[guest.id] = mask;
     }
-    // forget guests who have left
+    // forget guests who have left, and combo progress that has expired
     for (var key in lastItems) {
         if (!seen[key]) {
             delete lastItems[key];
+        }
+    }
+    for (var stall in recentBuys) {
+        var book2 = recentBuys[stall];
+        for (var gid in book2) {
+            if (!seen[gid] || seconds - book2[gid].at > CONFIG.comboWindow) {
+                delete book2[gid];
+            }
         }
     }
 }
@@ -424,7 +473,6 @@ function updatePurchases() {
 // ----------------------------------------------------------------------
 // auras: app point charging and cash point top-ups
 // ----------------------------------------------------------------------
-var seconds = 0;
 /** @type {{[id: number]: number}} */
 var lastTopUp = {};
 

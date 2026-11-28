@@ -13,12 +13,12 @@ Ratings
 
 Guests inside a building
 - **Play Centre:** happier, more energy, less nausea, hungrier and thirstier.
-- **Arcade:** happier, hungrier and thirstier; 8+ guests inside is a tournament crowd with an extra happiness boost.
+- **Arcade:** happier, hungrier and thirstier; 8+ guests inside one arcade is a tournament crowd with an extra happiness boost.
 
 Stall bonuses (guest buys the item within 5 tiles of the matching stall)
-- **Munchkin Munch Kiosk:** juice settles the stomach, cookies make guests thirsty, both is a "munchkin meal".
+- **Munchkin Munch Kiosk:** juice settles the stomach, cookies make guests thirsty, juice then cookie (or the reverse) within 90 seconds is a "munchkin meal".
 - **Bubble Tea:** happy and buzzing, but needs the toilet sooner.
-- **Flat White Van:** coffee gives energy; coffee + doughnut is a happy combo.
+- **Flat White Van:** a drink stall; coffee gives energy, and a coffee and doughnut bought one after the other (within 90 seconds) is a happy combo.
 - **Plant-Based Grill:** happier, calmer stomach, fuller.
 - **Selfie Booth:** sunglasses and hats make guests very happy.
 - **Park App Point:** buying a map gives a small happiness boost.
