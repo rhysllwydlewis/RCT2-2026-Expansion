@@ -321,3 +321,6 @@ discord-rpc
 
 # CMake
 cmake-build-*/
+
+# keep the ready-to-install pack files
+!/custom-content/dist/
