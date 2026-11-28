@@ -1,19 +1,34 @@
-# Play Centre logic plugin
+# 2026 Expansion logic plugin
 
-`rhys-play-centre.js` adds the gameplay for the two custom objects in `objects/custom/ride/`.
+`rct2-2026-expansion.js` adds the gameplay for the custom objects in `objects/custom/ride/`.
+It replaces the earlier `rhys-play-centre.js`; delete that file if you have it, or bonuses apply twice.
 
 Install: copy the file into OpenRCT2's `plugin` folder (title screen > red toolbox button >
-"Open custom content folder", then `plugin`). It needs the two `.parkobj` objects loaded in the park.
+"Open custom content folder", then `plugin`). It needs the `.parkobj` objects loaded in the park.
 
-- **Indoor Play Centre ratings:** excitement 5.00, intensity 2.50, nausea 0, so every guest will ride it.
-  Each Munchkin Munch Kiosk in the park adds +0.30 excitement (up to 3 kiosks).
-- **Inside the play centre:** guests get happier and more energetic, lose nausea, and get hungrier and thirstier,
-  which sends them to the kiosk.
-- **Munchkin Munch Kiosk:** guests who buy fruit juice or cookies near a kiosk get a treat bonus
-  (juice settles the stomach, cookies make them thirsty, both together count as a "munchkin meal").
+Ratings
+- **Indoor Play Centre:** excitement 5.00, intensity 2.50, nausea 0; +0.30 excitement per Munchkin Munch Kiosk (max 3).
+- **VR & Esports Arcade:** excitement 6.40, intensity 2.90, nausea 0.70.
+- **Selfie Booth buzz:** every ride within 10 tiles gets +0.20 excitement per booth (max 2).
+
+Guests inside a building
+- **Play Centre:** happier, more energy, less nausea, hungrier and thirstier.
+- **Arcade:** happier, hungrier and thirstier; 8+ guests inside is a tournament crowd with an extra happiness boost.
+
+Stall bonuses (guest buys the item within 5 tiles of the matching stall)
+- **Munchkin Munch Kiosk:** juice settles the stomach, cookies make guests thirsty, both is a "munchkin meal".
+- **Bubble Tea:** happy and buzzing, but needs the toilet sooner.
+- **Flat White Van:** coffee gives energy; coffee + doughnut is a happy combo.
+- **Plant-Based Grill:** happier, calmer stomach, fuller.
+- **Selfie Booth:** sunglasses and hats make guests very happy.
+- **Park App Point:** buying a map gives a small happiness boost.
+
+Auras
+- **Park App Point:** guests within 5 tiles recharge energy and happiness every second.
+- **Tap & Go Cash Point:** guests within 3 tiles with under 15.00 get topped up by 20.00 (once a minute each); the park earns 1.00 per top-up.
 
 All numbers are in `CONFIG` at the top of the file.
 
-Tests: `node custom-plugin/test/harness.js` runs the plugin against a mocked OpenRCT2 API.
-Type-check: `tsc --noEmit --allowJs --checkJs --target es2017 --lib es2017 --skipLibCheck rhys-play-centre.js`
+Tests: `node custom-content/plugin/test/harness.js` runs the plugin against a mocked OpenRCT2 API.
+Type-check: `tsc --noEmit --allowJs --checkJs --target es2017 --lib es2017 --skipLibCheck rct2-2026-expansion.js`
 with `openrct2.d.ts` from `distribution/scripting/` in the OpenRCT2 repo next to it.

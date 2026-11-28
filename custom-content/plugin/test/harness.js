@@ -1,24 +1,29 @@
-// Runs rhys-play-centre.js against a mocked OpenRCT2 API and checks its behaviour.
+// Runs rct2-2026-expansion.js against a mocked OpenRCT2 API and checks its behaviour.
 const fs = require('fs'), vm = require('vm'), assert = require('assert');
-const src = fs.readFileSync(__dirname + '/../rhys-play-centre.js', 'utf8');
+const src = fs.readFileSync(__dirname + '/../rct2-2026-expansion.js', 'utf8');
 
 function world() {
   const hooks = {}; let meta = null;
   const guests = {};
   const mk = (id, o) => Object.assign({ id, x: 0, y: 0, happinessTarget: 100, energyTarget: 100, nauseaTarget: 60,
-    hunger: 200, thirst: 200, toilet: 10, items: [] }, o || {});
+    hunger: 200, thirst: 200, toilet: 10, cash: 500, items: [] }, o || {});
   const car = { id: 900, guests: [] };
   const play = { object: { identifier: 'rhys.ride.play_centre' }, vehicles: [900], stations: [] };
   const kiosk = { object: { identifier: 'rhys.ride.munchkin_kiosk' }, vehicles: [], stations: [{ start: { x: 320, y: 320 } }] };
   const other = { object: { identifier: 'rct2.ride.dodg1' }, vehicles: [], stations: [] };
   const rides = [play, other];
+  const park = { cash: 5000 };
+  const stall = (id, x, y) => ({ object: { identifier: id }, vehicles: [], stations: [{ start: { x, y } }] });
+  const arcade = { object: { identifier: 'rhys.ride.esports_arcade' }, vehicles: [901], stations: [] };
+  const arcadeCar = { id: 901, guests: [] };
   const ctx = {
     registerPlugin: (m) => { meta = m; },
+    park,
     context: { subscribe: (h, cb) => { hooks[h] = cb; return { dispose() {} }; } },
     map: {
       get rides() { return rides; },
       getRide: (id) => rides[id],
-      getEntity: (id) => (id === 900 ? car : guests[id]),
+      getEntity: (id) => (id === 900 ? car : id === 901 ? arcadeCar : guests[id]),
       getAllEntities: (t) => (t === 'guest' ? Object.values(guests) : []),
     },
     console,
@@ -26,7 +31,7 @@ function world() {
   vm.createContext(ctx); vm.runInContext(src, ctx);
   meta.main();
   const tick = (n = 40) => { for (let i = 0; i < n; i++) hooks['interval.tick'](); };
-  return { meta, hooks, guests, mk, car, play, kiosk, rides, tick };
+  return { meta, hooks, guests, mk, car, play, kiosk, rides, tick, park, stall, arcade, arcadeCar };
 }
 
 let passed = 0;
@@ -135,6 +140,121 @@ t('guests who leave the park are forgotten', () => {
   delete w.guests[12]; w.tick();
   w.guests[12] = w.mk(12, { x: 330, y: 330, items: [{ type: 'cookie' }] }); w.tick();
   assert.strictEqual(w.guests[12].happinessTarget, 100);   // re-entry counts as a first sighting
+});
+
+// ------------------------------------------------------------------
+// 2026 expansion additions
+// ------------------------------------------------------------------
+const buy = (w, id, types, pos) => {
+  w.guests[id] = w.mk(id, pos || { x: 330, y: 330 });
+  w.tick();
+  w.guests[id].items = types.map((type) => ({ type }));
+  w.tick();
+  return w.guests[id];
+};
+
+t('bubble tea: happy, buzzing and needs the loo', () => {
+  const w = world(); w.rides.push(w.stall('rhys.ride.bubble_tea', 320, 320));
+  const g = buy(w, 20, ['iced_tea']);
+  assert.deepStrictEqual([g.happinessTarget, g.energyTarget, g.toilet], [128, 112, 22]);
+});
+
+t('coffee van: caffeine energy, doughnut combo adds happiness', () => {
+  const w = world(); w.rides.push(w.stall('rhys.ride.flat_white_van', 320, 320));
+  const a = buy(w, 21, ['coffee']);
+  assert.deepStrictEqual([a.energyTarget, a.happinessTarget], [145, 110]);
+  const b = buy(w, 22, ['coffee', 'doughnut']);
+  assert.deepStrictEqual([b.energyTarget, b.happinessTarget], [145, 130]);
+  const c = buy(w, 23, ['doughnut']);                       // doughnut alone: no bonus
+  assert.deepStrictEqual([c.energyTarget, c.happinessTarget], [100, 100]);
+});
+
+t('plant grill: happier, calmer stomach, fuller', () => {
+  const w = world(); w.rides.push(w.stall('rhys.ride.plant_grill', 320, 320));
+  const g = buy(w, 24, ['burger']);
+  assert.deepStrictEqual([g.happinessTarget, g.nauseaTarget, g.hunger], [122, 48, 215]);
+  const h = buy(w, 25, ['sub_sandwich']);
+  assert.strictEqual(h.happinessTarget, 122);
+});
+
+t('selfie booth: shades and hats cheer guests up; each bonus needs the matching stall', () => {
+  const w = world(); w.rides.push(w.stall('rhys.ride.selfie_booth', 320, 320));
+  assert.strictEqual(buy(w, 26, ['sunglasses']).happinessTarget, 135);
+  assert.strictEqual(buy(w, 27, ['hat']).happinessTarget, 135);
+  assert.strictEqual(buy(w, 28, ['coffee']).happinessTarget, 100);    // no coffee van around
+});
+
+t('bonus only from the matching stall: tea near a grill gets nothing', () => {
+  const w = world(); w.rides.push(w.stall('rhys.ride.plant_grill', 320, 320));
+  assert.strictEqual(buy(w, 29, ['iced_tea']).happinessTarget, 100);
+});
+
+t('selfie booth buzz: +0.20 excitement per nearby booth for any ride, max 2, distance limited', () => {
+  const w = world();
+  const ride = { object: { identifier: 'rct2.ride.dodg1' }, vehicles: [], stations: [{ start: { x: 640, y: 640 } }] };
+  w.rides.push(ride);                                   // index 2
+  const run = () => { const e = { rideId: 2, excitement: 400, intensity: 1, nausea: 1 }; w.hooks['ride.ratings.calculate'](e); return e.excitement; };
+  assert.strictEqual(run(), 400);
+  w.rides.push(w.stall('rhys.ride.selfie_booth', 700, 700)); assert.strictEqual(run(), 420);
+  w.rides.push(w.stall('rhys.ride.selfie_booth', 600, 600)); assert.strictEqual(run(), 440);
+  w.rides.push(w.stall('rhys.ride.selfie_booth', 650, 650)); assert.strictEqual(run(), 440);   // capped
+  w.rides.length = 3; w.rides.push(w.stall('rhys.ride.selfie_booth', 5000, 5000)); assert.strictEqual(run(), 400);  // too far
+  const zero = () => { const e = { rideId: 2, excitement: 0, intensity: 0, nausea: 0 }; w.hooks['ride.ratings.calculate'](e); return e.excitement; };
+  w.rides.length = 3; w.rides.push(w.stall('rhys.ride.selfie_booth', 700, 700)); assert.strictEqual(zero(), 0);   // unrated rides stay unrated
+});
+
+t('arcade ratings are fixed; arcade guests get happier and hungrier, crowd bonus at 8', () => {
+  const w = world(); w.rides.push(w.arcade);            // index 2
+  const e = { rideId: 2, excitement: 1, intensity: 1, nausea: 1 };
+  w.hooks['ride.ratings.calculate'](e);
+  assert.deepStrictEqual([e.excitement, e.intensity, e.nausea], [640, 290, 70]);
+  for (let i = 40; i < 44; i++) w.guests[i] = w.mk(i);
+  w.arcadeCar.guests = [40, 41, 42];
+  w.tick();
+  let g = w.guests[40];
+  assert.deepStrictEqual([g.happinessTarget, g.energyTarget, g.hunger, g.thirst], [105, 100, 198, 198]);
+  for (let i = 50; i < 58; i++) w.guests[i] = w.mk(i);
+  w.arcadeCar.guests = [50, 51, 52, 53, 54, 55, 56, 57];
+  w.tick();
+  assert.strictEqual(w.guests[50].happinessTarget, 109);
+  assert.strictEqual(w.guests[43].happinessTarget, 100);            // outsiders untouched
+});
+
+t('app point recharges nearby guests only', () => {
+  const w = world(); w.rides.push(w.stall('rhys.ride.app_point', 320, 320));
+  w.guests[60] = w.mk(60, { x: 340, y: 330 }); w.guests[61] = w.mk(61, { x: 3000, y: 3000 });
+  w.tick();
+  assert.deepStrictEqual([w.guests[60].energyTarget, w.guests[60].happinessTarget], [102, 101]);
+  assert.deepStrictEqual([w.guests[61].energyTarget, w.guests[61].happinessTarget], [100, 100]);
+});
+
+t('app point map purchase gives a happiness boost', () => {
+  const w = world(); w.rides.push(w.stall('rhys.ride.app_point', 320, 320));
+  w.guests[62] = w.mk(62, { x: 3000, y: 3000 });
+  const g = buy(w, 63, ['map']);
+  assert.strictEqual(g.happinessTarget, 100 + 2 + 15);               // aura (1 per update, 2 updates) + map bonus (15)
+});
+
+t('cash point tops up low guests once per cooldown and pays the park a fee', () => {
+  const w = world(); w.rides.push(w.stall('rhys.ride.cash_point', 320, 320));
+  w.guests[70] = w.mk(70, { x: 330, y: 330, cash: 20 });             // low and close
+  w.guests[71] = w.mk(71, { x: 330, y: 330, cash: 900 });            // plenty already
+  w.guests[72] = w.mk(72, { x: 3000, y: 3000, cash: 0 });            // too far
+  w.tick();
+  assert.deepStrictEqual([w.guests[70].cash, w.guests[71].cash, w.guests[72].cash], [220, 900, 0]);
+  assert.strictEqual(w.park.cash, 5010);
+  w.guests[70].cash = 10; w.tick(40);                                 // a second later: still cooling down
+  assert.strictEqual(w.guests[70].cash, 10); assert.strictEqual(w.park.cash, 5010);
+  w.tick(40 * 60);                                                    // after the cooldown
+  assert.strictEqual(w.guests[70].cash, 210); assert.strictEqual(w.park.cash, 5020);
+});
+
+t('no custom objects in the park: nothing changes and nothing throws', () => {
+  const w = world();
+  w.guests[80] = w.mk(80, { x: 330, y: 330, cash: 5 });
+  w.tick(); w.guests[80].items = [{ type: 'coffee' }, { type: 'hat' }]; w.tick(40 * 3);
+  const g = w.guests[80];
+  assert.deepStrictEqual([g.happinessTarget, g.energyTarget, g.cash, w.park.cash], [100, 100, 5, 5000]);
 });
 
 console.log(`\n${passed} tests passed`);

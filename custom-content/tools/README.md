@@ -14,4 +14,9 @@ water entries, because `tools/scripts/build.mjs` only keeps exact palette matche
 
 The script also rewrites the `images` array (sizes and offsets) in each `object.json`.
 
-The game logic lives in `custom-plugin/` (see its README).
+`make_2026.py` draws the seven 2026 objects (bubble tea, coffee van, plant grill, selfie booth,
+app point, cash point, VR & esports arcade) and writes their `object.json` files:
+
+    python3 -I tools/make_2026.py objects
+
+The game logic lives in `plugin/` (see its README).

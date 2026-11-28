@@ -1,0 +1,84 @@
+{
+    "id": "rhys.ride.cash_point",
+    "authors": [
+        "Rhys Lewis"
+    ],
+    "version": "1.0",
+    "sourceGame": "custom",
+    "objectType": "ride",
+    "properties": {
+        "type": "cash_machine",
+        "category": "stall",
+        "clearance": 64,
+        "disablePainting": true,
+        "carsPerFlatRide": 1,
+        "carColours": [
+            [
+                [
+                    "black",
+                    "black",
+                    "black"
+                ]
+            ]
+        ],
+        "cars": {
+            "spacing": 139456,
+            "spriteWidth": 1,
+            "spriteHeightNegative": 1,
+            "spriteHeightPositive": 1,
+            "carVisual": 1,
+            "drawOrder": 6,
+            "frames": {
+                "flat": true
+            },
+            "recalculateSpriteBounds": true
+        }
+    },
+    "images": [
+        {
+            "path": "images/preview0.png",
+            "x": 0,
+            "y": 0
+        },
+        {
+            "path": "images/preview1.png",
+            "x": 0,
+            "y": 0
+        },
+        {
+            "path": "images/preview2.png",
+            "x": 0,
+            "y": 0
+        },
+        {
+            "path": "images/0.png",
+            "x": -38,
+            "y": -70
+        },
+        {
+            "path": "images/1.png",
+            "x": -38,
+            "y": -70
+        },
+        {
+            "path": "images/2.png",
+            "x": -38,
+            "y": -70
+        },
+        {
+            "path": "images/3.png",
+            "x": -38,
+            "y": -70
+        }
+    ],
+    "strings": {
+        "name": {
+            "en-GB": "Tap & Go Cash Point",
+            "en-US": "Tap & Go Cash Point"
+        },
+        "description": {
+            "en-GB": "Contactless cash point that tops up guests who are running low",
+            "en-US": "Contactless cash point that tops up guests who are running low"
+        }
+    }
+}

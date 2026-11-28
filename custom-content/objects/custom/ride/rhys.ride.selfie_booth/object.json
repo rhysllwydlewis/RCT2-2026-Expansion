@@ -1,0 +1,76 @@
+{
+    "id": "rhys.ride.selfie_booth",
+    "authors": [
+        "Rhys Lewis"
+    ],
+    "version": "1.0",
+    "sourceGame": "custom",
+    "objectType": "ride",
+    "properties": {
+        "type": "shop",
+        "category": "stall",
+        "clearance": 64,
+        "sells": [
+            "sunglasses",
+            "hat"
+        ],
+        "disablePainting": true,
+        "carsPerFlatRide": 1,
+        "carColours": [
+            [
+                [
+                    "black",
+                    "black",
+                    "black"
+                ]
+            ]
+        ]
+    },
+    "images": [
+        {
+            "path": "images/preview0.png",
+            "x": 0,
+            "y": 0
+        },
+        {
+            "path": "images/preview1.png",
+            "x": 0,
+            "y": 0
+        },
+        {
+            "path": "images/preview2.png",
+            "x": 0,
+            "y": 0
+        },
+        {
+            "path": "images/0.png",
+            "x": -38,
+            "y": -70
+        },
+        {
+            "path": "images/1.png",
+            "x": -38,
+            "y": -70
+        },
+        {
+            "path": "images/2.png",
+            "x": -38,
+            "y": -70
+        },
+        {
+            "path": "images/3.png",
+            "x": -38,
+            "y": -70
+        }
+    ],
+    "strings": {
+        "name": {
+            "en-GB": "Selfie Booth & Style Stall",
+            "en-US": "Selfie Booth & Style Stall"
+        },
+        "description": {
+            "en-GB": "Ring-lit photo booth that sells shades and hats. Makes nearby rides more shareable",
+            "en-US": "Ring-lit photo booth that sells shades and hats. Makes nearby rides more shareable"
+        }
+    }
+}

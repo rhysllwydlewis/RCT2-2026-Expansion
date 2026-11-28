@@ -5,24 +5,39 @@ Custom objects and game logic for OpenRCT2, kept in this fork so they can grow o
 | Folder | What it holds |
 |---|---|
 | `dist/` | Ready to install `.parkobj` files. Copy into OpenRCT2's custom content `object` folder. |
-| `plugin/` | `rhys-play-centre.js` game logic (copy into the `plugin` folder) plus a test harness. |
+| `plugin/` | `rct2-2026-expansion.js` game logic (copy into the `plugin` folder) plus a test harness. |
 | `objects/custom/ride/` | Source for each object: `object.json` and the PNG sprites. |
-| `tools/` | `make_sprites.py`, which draws the sprites, and the RCT2 palette it snaps to. |
+| `tools/` | `make_sprites.py` and `make_2026.py` draw the sprites; the RCT2 palette they snap to. |
 
-## Current objects
+## Objects
 
-- **Indoor Play Centre** (`rhys.ride.play_centre`): 3x3 building, Crooked House ride type, custom art.
-- **Munchkin Munch Kiosk** (`rhys.ride.munchkin_kiosk`): 1x1 stall selling fruit juice and cookies.
+| Object | Type | What it does |
+|---|---|---|
+| Indoor Play Centre (`rhys.ride.play_centre`) | 3x3 building | Gentle, exciting family ride; guests inside get happy and hungry |
+| Munchkin Munch Kiosk (`rhys.ride.munchkin_kiosk`) | stall | Fruit juice + cookies, "munchkin meal" bonus |
+| VR & Esports Arcade (`rhys.ride.esports_arcade`) | 3x3 building | Exciting, slightly nauseating VR; packed floors cheer louder |
+| Bubble Tea Stall (`rhys.ride.bubble_tea`) | drink stall | Iced tea + soy milk tea; happy, buzzing, needs the loo |
+| Flat White Coffee Van (`rhys.ride.flat_white_van`) | food stall | Coffee + doughnuts; caffeine energy, combo bonus |
+| Plant-Based Grill (`rhys.ride.plant_grill`) | food stall | Burgers + subs; happier, calmer stomach, fuller |
+| Selfie Booth & Style Stall (`rhys.ride.selfie_booth`) | shop | Sunglasses + hats; rides within 10 tiles get +0.20 excitement per booth (max 2) |
+| Park App Point (`rhys.ride.app_point`) | info kiosk | Guests nearby recharge energy and happiness |
+| Tap & Go Cash Point (`rhys.ride.cash_point`) | cash machine | Tops up guests running low on cash; the park earns a small fee |
 
 ![preview](preview.png)
 
 ## Install
 
 1. Title screen > red toolbox button > "Open custom content folder".
-2. Put the `.parkobj` files from `dist/` in `object/` and `rhys-play-centre.js` in `plugin/`.
-3. In the object selection window, tick the new rides, then build.
+2. Put the `.parkobj` files from `dist/` in `object/` and `rct2-2026-expansion.js` in `plugin/`.
+   If you installed the earlier `rhys-play-centre.js`, delete it: the new plugin replaces it.
+3. In the Scenario Editor object selection window, tick the new rides and stalls, add them to the invention list, then play.
 
 ## Rebuild the objects
 
 The `.parkobj` files are built with the OpenRCT2 objects repo build script (`gxc` image compiler needed).
-Edit sprites with `python3 -I custom-content/tools/make_sprites.py custom-content/objects`.
+Redraw the sprites with:
+
+    python3 -I custom-content/tools/make_sprites.py custom-content/objects   # play centre + munchkin kiosk
+    python3 -I custom-content/tools/make_2026.py custom-content/objects      # the seven 2026 objects
+
+Not yet tested in the game itself: feedback on how things look and behave is welcome.
