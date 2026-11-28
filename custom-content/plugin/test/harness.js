@@ -403,8 +403,8 @@ t('hotel welcomes guests onto a flat footpath by its doors, only when open and u
   assert.deepStrictEqual([g.x, g.y, g.z], [11 * 32 + 16, 12 * 32 + 16, 16]);
   assert.ok(g.cash === 780 && g.maxIntensity >= 8 && g.energy === 128 && g.happiness === 200 && g.minIntensity === 0);
   hotel.status = 'closed'; step(); assert.strictEqual(w.created.length, 2);
-  hotel.status = 'open'; w.park.guests = 495; step(); assert.strictEqual(w.created.length, 2);   // at the cap
-  w.park.guests = 100; step(); assert.strictEqual(w.created.length, 3);
+  hotel.status = 'open'; w.park.suggestedGuestMaximum = 10; for (let i = 0; i < 10; i++) w.guests[900 + i] = w.mk(900 + i); step(); assert.strictEqual(w.created.length, 2);   // at the cap (real guest count)
+  w.park.suggestedGuestMaximum = 500; step(); assert.strictEqual(w.created.length, 3);
   w.rides.push(Object.assign({}, hotel)); step(); assert.strictEqual(w.created.length, 5);        // two hotels
 });
 
