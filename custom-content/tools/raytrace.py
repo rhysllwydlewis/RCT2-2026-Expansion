@@ -107,10 +107,11 @@ class Sphere(Prim):
 
 
 class Cylinder(Prim):
-    def __init__(self, c, r, z0, z1, shader, cap=None):
+    def __init__(self, c, r, z0, z1, shader, cap=None, back=False):
         super().__init__(shader)
         self.c, self.r, self.z0, self.z1 = c, r, z0, z1
         self.cap = cap
+        self.back = back              # far inner wall of a hollow ring (inward normal, no caps)
 
     def hit(self, p0, d):
         qx, qy = p0[0] - self.c[0], p0[1] - self.c[1]
@@ -120,6 +121,12 @@ class Cylinder(Prim):
         disc = b * b - a * cc
         ok = disc >= 0
         sq = np.sqrt(np.where(ok, disc, 0))
+        if self.back:
+            t_b = (-b - sq) / a
+            hz = p0[2] + t_b * d[2]
+            ok_b = ok & (hz >= self.z0) & (hz <= self.z1)
+            sx, sy = qx + t_b * d[0], qy + t_b * d[1]
+            return (np.where(ok_b, t_b, NEG), -sx / self.r, -sy / self.r, np.zeros(sx.shape))
         t_side = (-b + sq) / a
         hz = p0[2] + t_side * d[2]
         ok_side = ok & (hz >= self.z0) & (hz <= self.z1)

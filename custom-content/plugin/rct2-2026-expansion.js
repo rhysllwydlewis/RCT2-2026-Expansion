@@ -24,6 +24,11 @@
  *   rhys.ride.palm_bay_resort  Palm Bay Resort        (3x3 resort hotel)
  *   rhys.ride.castle_keep      Castle Keep Hotel      (3x3 themed hotel)
  *   rhys.ride.orbit_sky        Orbit Sky Hotel        (3x3 luxury hotel)
+ *   rhys.ride.clock_tower      Westminster Clock Tower (3x3 landmark)
+ *   rhys.ride.colosseum        Roman Colosseum Arena  (3x3 landmark)
+ *   rhys.ride.liberty_statue   Lady Liberty Statue   (3x3 landmark)
+ *   rhys.ride.opera_house      Harbour Opera House    (3x3 landmark)
+ *   rhys.ride.star_hotel       Hollywood Star Hotel   (3x3 hotel)
  *   rhys.ride.apex_hyper       Apex Hypercoaster      (coaster trains)
  *   rhys.ride.volt_launch      Volt LIM Launch Coaster (coaster trains)
  *
@@ -98,11 +103,16 @@ var CONFIG = {
     resortId: 'rhys.ride.palm_bay_resort',
     castleId: 'rhys.ride.castle_keep',
     orbitId: 'rhys.ride.orbit_sky',
+    clockId: 'rhys.ride.clock_tower',
+    colosseumId: 'rhys.ride.colosseum',
+    libertyId: 'rhys.ride.liberty_statue',
+    operaId: 'rhys.ride.opera_house',
+    starId: 'rhys.ride.star_hotel',
     apexId: 'rhys.ride.apex_hyper',
     voltId: 'rhys.ride.volt_launch',
 
-    landmarkHub: 50,            // +0.50 per other distinct landmark
-    maxLandmarkHub: 2,
+    landmarkHub: 40,            // +0.40 per other distinct landmark (world tour)
+    maxLandmarkHub: 3,
     hotelBuzz: 20,              // +0.20 for every pack building (not the hotel) when a hotel exists
 
     // Experimental: hotels create arriving guests on the footpath by their exit.
@@ -231,12 +241,17 @@ var THRILLS = [
     // landmarks: calm, big on excitement, everyone wants a photo
     { id: CONFIG.pyramidId, hub: 'landmark', excitement: 740, intensity: 280, nausea: 20, happiness: 6, energy: 0, nauseaDelta: 0, spawnEvery: 0, cashMult: 1 },
     { id: CONFIG.towerId, hub: 'landmark', excitement: 800, intensity: 300, nausea: 40, happiness: 5, energy: -1, nauseaDelta: 0, spawnEvery: 0, cashMult: 1 },
+    { id: CONFIG.clockId, hub: 'landmark', excitement: 720, intensity: 150, nausea: 20, happiness: 5, energy: -1, nauseaDelta: 0, spawnEvery: 0, cashMult: 1 },
+    { id: CONFIG.colosseumId, hub: 'landmark', excitement: 760, intensity: 260, nausea: 20, happiness: 6, energy: 0, nauseaDelta: 0, spawnEvery: 0, cashMult: 1 },
+    { id: CONFIG.libertyId, hub: 'landmark', excitement: 780, intensity: 240, nausea: 30, happiness: 6, energy: -1, nauseaDelta: 0, spawnEvery: 0, cashMult: 1 },
+    { id: CONFIG.operaId, hub: 'landmark', excitement: 700, intensity: 100, nausea: 0, happiness: 8, energy: 1, nauseaDelta: 0, spawnEvery: 0, cashMult: 1 },
     // hotels: guests queue to check in and rest; each type welcomes its own kind of guest
     { id: CONFIG.innId, hub: '', excitement: 450, intensity: 40, nausea: 0, happiness: 2, energy: 6, nauseaDelta: -6, spawnEvery: 30, cashMult: 0.7 },
     { id: CONFIG.hotelId, hub: '', excitement: 650, intensity: 50, nausea: 0, happiness: 4, energy: 10, nauseaDelta: -10, spawnEvery: 25, cashMult: 1.3 },
     { id: CONFIG.resortId, hub: '', excitement: 700, intensity: 60, nausea: 0, happiness: 8, energy: 8, nauseaDelta: -12, spawnEvery: 25, cashMult: 1.2 },
     { id: CONFIG.castleId, hub: '', excitement: 750, intensity: 120, nausea: 0, happiness: 6, energy: 7, nauseaDelta: -8, spawnEvery: 25, cashMult: 1.1 },
-    { id: CONFIG.orbitId, hub: '', excitement: 800, intensity: 90, nausea: 0, happiness: 7, energy: 12, nauseaDelta: -12, spawnEvery: 20, cashMult: 1.7 }
+    { id: CONFIG.orbitId, hub: '', excitement: 800, intensity: 90, nausea: 0, happiness: 7, energy: 12, nauseaDelta: -12, spawnEvery: 20, cashMult: 1.7 },
+    { id: CONFIG.starId, hub: '', excitement: 720, intensity: 70, nausea: 0, happiness: 7, energy: 9, nauseaDelta: -10, spawnEvery: 22, cashMult: 1.5 }
 ];
 
 /** Number of hotel buildings of any type in the park. */
@@ -549,6 +564,7 @@ function updateHotels() {
                 continue;                               // no free entity slots
             }
             guestsNow++;
+            hotelGuestsCreated++;
             var guest = /** @type {Guest} */ (made);
             guest.cash = Math.max(200, Math.round(park.guestInitialCash * spec.cashMult));
             guest.happiness = Math.min(255, park.guestInitialHappiness + 20);
@@ -750,9 +766,75 @@ function updateAuras() {
     }
 }
 
+// ----------------------------------------------------------------------
+// control panel (Map menu > "2026 Expansion")
+// ----------------------------------------------------------------------
+/**
+ * What the pack is doing in this park right now, as plain text lines.
+ * Pure read of the map; safe to call any time.
+ * @returns {string[]}
+ */
+function statusReport() {
+    var thrills = 0, landmarks = 0, hotels = 0;
+    for (var i = 0; i < THRILLS.length; i++) {
+        var n = ridesOf(THRILLS[i].id).length;
+        if (n === 0) {
+            continue;
+        }
+        if (THRILLS[i].spawnEvery > 0) {
+            hotels += n;
+        } else if (THRILLS[i].hub === 'landmark') {
+            landmarks++;
+        } else if (THRILLS[i].hub === 'thrill') {
+            thrills++;
+        }
+    }
+    var lines = [];
+    lines.push('Thrill buildings: ' + thrills + ' kinds (+' + (Math.min(Math.max(thrills - 1, 0), CONFIG.maxHub) * CONFIG.hubExcitement / 100).toFixed(2) + ' each)');
+    lines.push('Landmarks: ' + landmarks + ' kinds (+' + (Math.min(Math.max(landmarks - 1, 0), CONFIG.maxLandmarkHub) * CONFIG.landmarkHub / 100).toFixed(2) + ' each)');
+    lines.push('Hotels: ' + hotels + (hotels > 0 ? ' (+' + (CONFIG.hotelBuzz / 100).toFixed(2) + ' buzz on thrills and landmarks)' : ''));
+    lines.push('Hotel arrivals: ' + (CONFIG.hotelSpawn ? 'on' : 'off'));
+    lines.push('Guests created by hotels: ' + hotelGuestsCreated);
+    return lines;
+}
+
+/** Guests that hotels have created since the plugin started. */
+var hotelGuestsCreated = 0;
+
+function openPanel() {
+    if (typeof ui === 'undefined') {
+        return;
+    }
+    var lines = statusReport();
+    /** @type {WidgetDesc[]} */
+    var widgets = [];
+    for (var i = 0; i < lines.length; i++) {
+        widgets.push({ type: 'label', x: 10, y: 20 + i * 14, width: 300, height: 12, text: lines[i] });
+    }
+    widgets.push({
+        type: 'checkbox', x: 10, y: 20 + lines.length * 14 + 6, width: 300, height: 12,
+        text: 'Hotels create arriving guests', isChecked: CONFIG.hotelSpawn,
+        onChange: function (checked) { CONFIG.hotelSpawn = checked; }
+    });
+    ui.openWindow({
+        classification: 'rct2-2026-expansion',
+        title: '2026 Expansion',
+        x: 100, y: 100, width: 320, height: 20 + lines.length * 14 + 30,
+        widgets: widgets
+    });
+}
+
 function main() {
     // The hook only matters for the host / single player, so it is cheap to always subscribe.
     context.subscribe('ride.ratings.calculate', onRatings);
+
+    if (typeof ui !== 'undefined') {
+        try {
+            ui.registerMenuItem('2026 Expansion', openPanel);
+        } catch (err) {
+            console.log('[2026 Expansion] menu: ' + err);
+        }
+    }
 
     var counter = 0;
     context.subscribe('interval.tick', function () {
@@ -777,7 +859,7 @@ function main() {
 
 registerPlugin({
     name: 'RCT2 2026 Expansion Logic',
-    version: '5.0',
+    version: '5.1',
     authors: ['Rhys Lewis'],
     type: 'remote',
     licence: 'MIT',
