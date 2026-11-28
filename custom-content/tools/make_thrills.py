@@ -458,7 +458,13 @@ def write_object(root, spec, objects_repo):
     props = base['properties']
     props['category'] = spec['category']
     props['carColours'] = spec['colours']
+    # a ride vehicle holds at most 32 guests in the engine (Vehicle::peep[32])
+    assert spec['seats'] <= 32, spec['id'] + ': numSeats above 32 would overflow the vehicle'
     props['cars']['numSeats'] = spec['seats']
+    # keep the sprite bounds tall enough for the artwork so it is never clipped at the screen edge
+    top = min(img.getbbox()[1] for img, _, _ in sprites)
+    need = min(255, OY - top + 24)
+    props['cars']['spriteHeightNegative'] = max(props['cars'].get('spriteHeightNegative', 0), need)
     obj = {
         "id": spec['id'],
         "authors": ["Rhys Lewis"],

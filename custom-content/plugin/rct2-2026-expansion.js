@@ -519,6 +519,9 @@ function updateHotels() {
     if (!CONFIG.hotelSpawn) {
         return;
     }
+    // Count real guest entities: guests created by the plugin are not added to park.guests
+    // (the park recounts when a save is loaded), so that number can under-read.
+    var guestsNow = -1;
     for (var ti = 0; ti < THRILLS.length; ti++) {
         var spec = THRILLS[ti];
         if (spec.spawnEvery <= 0 || seconds % spec.spawnEvery !== 0) {
@@ -527,7 +530,13 @@ function updateHotels() {
         var hotels = ridesOf(spec.id);
         for (var i = 0; i < hotels.length; i++) {
             var hotel = hotels[i];
-            if (hotel.status !== 'open' || park.guests >= park.suggestedGuestMaximum - CONFIG.hotelSpawnMargin) {
+            if (hotel.status !== 'open') {
+                continue;
+            }
+            if (guestsNow < 0) {
+                guestsNow = map.getAllEntities('guest').length;
+            }
+            if (guestsNow >= park.suggestedGuestMaximum - CONFIG.hotelSpawnMargin) {
                 continue;
             }
             var st = hotel.stations;
@@ -539,6 +548,7 @@ function updateHotels() {
             if (!made) {
                 continue;                               // no free entity slots
             }
+            guestsNow++;
             var guest = /** @type {Guest} */ (made);
             guest.cash = Math.max(200, Math.round(park.guestInitialCash * spec.cashMult));
             guest.happiness = Math.min(255, park.guestInitialHappiness + 20);

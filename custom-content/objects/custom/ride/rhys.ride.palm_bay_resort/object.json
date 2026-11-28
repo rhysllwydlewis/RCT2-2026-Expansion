@@ -24,10 +24,10 @@
         "cars": {
             "spacing": 139456,
             "mass": 3000,
-            "numSeats": 40,
+            "numSeats": 30,
             "seatsInPairs": false,
             "spriteWidth": 55,
-            "spriteHeightNegative": 48,
+            "spriteHeightNegative": 77,
             "spriteHeightPositive": 28,
             "carVisual": 1,
             "drawOrder": 6,
@@ -312,8 +312,8 @@
             "en-US": "Pool, palms and a tiki bar: guests arrive relaxed and leave beaming"
         },
         "capacity": {
-            "en-GB": "40 guests",
-            "en-US": "40 guests"
+            "en-GB": "30 guests",
+            "en-US": "30 guests"
         }
     }
 }

@@ -26,7 +26,7 @@ Guests inside a building
 
 Hotels (guests queue to check in)
 - Guests inside rest: energy back up, happier, less queasy (the resort is happiest, Orbit Sky gives the most energy).
-- An open hotel welcomes a new guest on the footpath beside its exit while the park is 10 under its guest cap: Roadside Inn every 30 s (70% starting cash), Grand Skyline and Palm Bay and Castle Keep every 25 s, Orbit Sky every 20 s (170% cash). Experimental: the guests are created through the plugin API. Set `hotelSpawn: false` in `CONFIG` to turn it off.
+- An open hotel welcomes a new guest on the footpath beside its exit while the park is 10 under its guest cap: Roadside Inn every 30 s (70% starting cash), Grand Skyline and Palm Bay and Castle Keep every 25 s, Orbit Sky every 20 s (170% cash). Experimental: the guests are created through the plugin API. Guests made this way are not added to the park's guest counter until you reload the save, so the counter can under-read; the hotel's own cap uses the real number of guests. Set `hotelSpawn: false` in `CONFIG` to turn it off.
 
 Stall bonuses (guest buys the item within 5 tiles of the matching stall)
 - **Munchkin Munch Kiosk:** juice settles the stomach, cookies make guests thirsty, juice then cookie (or the reverse) within 90 seconds is a "munchkin meal".

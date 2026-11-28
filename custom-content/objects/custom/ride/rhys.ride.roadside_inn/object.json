@@ -27,7 +27,7 @@
             "numSeats": 30,
             "seatsInPairs": false,
             "spriteWidth": 55,
-            "spriteHeightNegative": 48,
+            "spriteHeightNegative": 108,
             "spriteHeightPositive": 28,
             "carVisual": 1,
             "drawOrder": 6,
