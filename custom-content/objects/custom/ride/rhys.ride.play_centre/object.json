@@ -1,0 +1,319 @@
+{
+    "id": "rhys.ride.play_centre",
+    "authors": [
+        "Rhys Lewis"
+    ],
+    "version": "1.0",
+    "sourceGame": "custom",
+    "objectType": "ride",
+    "properties": {
+        "type": "crooked_house",
+        "category": "gentle",
+        "tabScale": 0.5,
+        "hasShelter": true,
+        "carsPerFlatRide": 1,
+        "carColours": [
+            [
+                [
+                    "bright_red",
+                    "yellow",
+                    "black"
+                ]
+            ]
+        ],
+        "cars": {
+            "spacing": 139456,
+            "mass": 3000,
+            "numSeats": 12,
+            "seatsInPairs": false,
+            "spriteWidth": 55,
+            "spriteHeightNegative": 150,
+            "spriteHeightPositive": 28,
+            "carVisual": 1,
+            "drawOrder": 6,
+            "frames": {
+                "flat": true
+            },
+            "recalculateSpriteBounds": true,
+            "numSegments": 0,
+            "loadingWaypoints": [
+                [
+                    [
+                        40,
+                        40
+                    ],
+                    [
+                        -40,
+                        40
+                    ],
+                    [
+                        -36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        -40,
+                        -40
+                    ],
+                    [
+                        -36,
+                        0
+                    ],
+                    [
+                        -36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        -36,
+                        0
+                    ],
+                    [
+                        -36,
+                        0
+                    ],
+                    [
+                        -36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        -40,
+                        40
+                    ],
+                    [
+                        -36,
+                        0
+                    ],
+                    [
+                        -36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        40,
+                        40
+                    ],
+                    [
+                        0,
+                        36
+                    ],
+                    [
+                        0,
+                        36
+                    ]
+                ],
+                [
+                    [
+                        40,
+                        -40
+                    ],
+                    [
+                        40,
+                        40
+                    ],
+                    [
+                        0,
+                        36
+                    ]
+                ],
+                [
+                    [
+                        -40,
+                        40
+                    ],
+                    [
+                        0,
+                        36
+                    ],
+                    [
+                        0,
+                        36
+                    ]
+                ],
+                [
+                    [
+                        0,
+                        36
+                    ],
+                    [
+                        0,
+                        36
+                    ],
+                    [
+                        0,
+                        36
+                    ]
+                ],
+                [
+                    [
+                        36,
+                        0
+                    ],
+                    [
+                        36,
+                        0
+                    ],
+                    [
+                        36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        40,
+                        -40
+                    ],
+                    [
+                        36,
+                        0
+                    ],
+                    [
+                        36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        -40,
+                        -40
+                    ],
+                    [
+                        40,
+                        -40
+                    ],
+                    [
+                        36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        40,
+                        40
+                    ],
+                    [
+                        36,
+                        0
+                    ],
+                    [
+                        36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        40,
+                        -40
+                    ],
+                    [
+                        0,
+                        -36
+                    ],
+                    [
+                        0,
+                        -36
+                    ]
+                ],
+                [
+                    [
+                        0,
+                        -36
+                    ],
+                    [
+                        0,
+                        -36
+                    ],
+                    [
+                        0,
+                        -36
+                    ]
+                ],
+                [
+                    [
+                        -40,
+                        -40
+                    ],
+                    [
+                        0,
+                        -36
+                    ],
+                    [
+                        0,
+                        -36
+                    ]
+                ],
+                [
+                    [
+                        -40,
+                        40
+                    ],
+                    [
+                        -40,
+                        -40
+                    ],
+                    [
+                        0,
+                        -36
+                    ]
+                ]
+            ]
+        },
+        "disablePainting": true
+    },
+    "images": [
+        {
+            "path": "images/preview0.png",
+            "x": 0,
+            "y": 0
+        },
+        {
+            "path": "images/preview1.png",
+            "x": 0,
+            "y": 0
+        },
+        {
+            "path": "images/preview2.png",
+            "x": 0,
+            "y": 0
+        },
+        {
+            "path": "images/0.png",
+            "x": -104,
+            "y": -128
+        },
+        {
+            "path": "images/1.png",
+            "x": -104,
+            "y": -128
+        },
+        {
+            "path": "images/2.png",
+            "x": -104,
+            "y": -128
+        },
+        {
+            "path": "images/3.png",
+            "x": -104,
+            "y": -128
+        }
+    ],
+    "strings": {
+        "name": {
+            "en-GB": "Indoor Play Centre",
+            "en-US": "Indoor Play Center"
+        },
+        "description": {
+            "en-GB": "Soft play, ball pits and climbing frames under one roof, with plenty to do for kids and adults alike",
+            "en-US": "Soft play, ball pits and climbing frames under one roof, with plenty to do for kids and adults alike"
+        },
+        "capacity": {
+            "en-GB": "12 guests",
+            "en-US": "12 guests"
+        }
+    }
+}
