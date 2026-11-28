@@ -20,7 +20,7 @@ import make_thrills as mt
 import make_landmarks as ml
 from make_thrills import W, H, OX, OY, hsh, frac, overlay_scene, text_pixels
 import raytrace as rt
-from raytrace import Box, Sphere, Cylinder, Cone, Pyramid, hexc, lerp
+from raytrace import Box, Sphere, Cylinder, Cone, Pyramid, Frustum, hexc, lerp
 from make_landmarks import lamp, tree
 
 
@@ -218,61 +218,103 @@ def draw_liberty(rot):
     def island(x, y, z, nx, ny, nz):
         if nz > 0.5:
             e = 46 - max(abs(x), abs(y))
-            if e < 6:
-                return hexc('#59B8E8') if (int((x + y) // 4) % 2 == 0) else hexc('#4AA8DA')   # harbour water
-            if e < 8:
-                return hexc('#C9C2A8')
-            if abs(x) < 4 or abs(y) < 4:
-                return hexc('#D8CFB4')
+            if e < 5:
+                wave = frac((x * 0.8 + y * 0.4) / 6.0)
+                return hexc('#9AD8F4') if wave < 0.1 else (hexc('#59B8E8') if (int(x // 5) + int(y // 5)) % 2 == 0 else hexc('#4AA8DA'))
+            if e < 7:
+                return hexc('#D2CBB2')
+            if abs(x) < 3 and x > 0:
+                return hexc('#E0D8BE')                      # path to the stairs
             return hexc('#5DA05A') if (math.floor(x / 5) + math.floor(y / 5)) % 2 == 0 else hexc('#54964F')
         return hexc('#6E6A5E')
     prims.append(Box((0, 0), 46, 0, 4, island))
 
     def fort(x, y, z, nx, ny, nz):
         if nz > 0.5:
-            return hexc('#B0A892')
+            return hexc('#B8B09A')
         u = y if abs(nx) > 0.5 else x
-        return hexc('#8E8672') if frac((u + 100) / 7.0) < 0.1 or frac(z / 4.0) < 0.12 else hexc('#A39B86')
-    prims.append(Box((0, 0), 31, 4, 12, fort))
-    prims.append(Box((0, 0), 23, 12, 18, fort))
+        if frac((u + 100) / 6.0) < 0.1 or frac(z / 4.0) < 0.1:
+            return hexc('#8E8672')
+        return hexc('#A89F8A')
+    prims.append(Frustum((0, 0), 31, 27, 4, 14, fort))
+    prims.append(Frustum((0, 0), 25, 22, 14, 22, fort))
+    for (bx, by) in ((27, 27), (27, -27), (-27, 27), (-27, -27)):
+        prims.append(Cylinder((bx, by), 5.0, 4, 18, fort))
 
     def pedestal(x, y, z, nx, ny, nz):
         if nz > 0.5:
-            return hexc('#C8C0AC')
+            return hexc('#CFC8B2')
         u = y if abs(nx) > 0.5 else x
-        if frac(z / 5.0) < 0.1:
+        if frac((z - 22) / 6.0) < 0.1:
             return hexc('#8E8672')
-        if nx > 0.5 and abs(u) < 3 and z < 28:
-            return hexc('#2A2A3A')
-        return hexc('#BDB59E') if hsh(int(u // 5), int(z // 5)) > 0.3 else hexc('#B2AA94')
-    prims.append(Box((0, 0), 14, 18, 40, pedestal))
-    prims.append(Box((0, 0), 16, 40, 43, lambda x, y, z, nx, ny, nz: hexc('#C8C0AC') if nz > 0.5 else hexc('#A8A08A')))
-    # stairs at the front
+        if nx > 0.5 and abs(u) < 3.2 and z < 34:
+            return hexc('#2A2A3A')                              # doorway
+        if 33 < z < 40 and abs(u) < 8 and frac(u / 2.0) > 0.35:
+            return hexc('#8E8672')                              # columns frieze
+        return hexc('#C2BAA3') if hsh(int(u // 5), int((z - 22) // 6)) > 0.3 else hexc('#B8B09A')
+    prims.append(Frustum((0, 0), 16, 12, 22, 44, pedestal))
+    prims.append(Box((0, 0), 13.5, 44, 47, lambda x, y, z, nx, ny, nz: hexc('#D6CFB8') if nz > 0.5 else hexc('#A8A08A')))
     for i in range(4):
-        prims.append(Box((26 - i * 1.8, 0), (2.2, 9 - i), 4 + i * 3.5, 4 + (i + 1) * 3.5, lambda x, y, z, nx, ny, nz: hexc('#C8C0AC')))
+        prims.append(Box((28 - i * 2.4, 0), (2.6, 9 - i * 1.2), 22 - 4 + i * 4, 22 + i * 4, lambda x, y, z, nx, ny, nz: hexc('#D6CFB8')))
 
-    def patina(x, y, z, nx, ny, nz):
-        ang = math.atan2(y, x) / (2 * math.pi) * 14
-        f = frac(ang)
-        base = hexc('#6DBE9C') if f > 0.15 else hexc('#4E9C80')
-        if hsh(int(ang), int(z // 6)) > 0.8:
-            base = hexc('#8ED6B4')
-        return base
-    prims.append(Cylinder((0, 0), 9.5, 43, 62, patina))
-    prims.append(Cylinder((0, 0), 7.2, 62, 80, patina))
-    prims.append(Sphere((0, 0, 86), 4.6, lambda *a: hexc('#74C4A2')))
+    # robe: stacked rings give a flared gown, folds are dark vertical grooves
+    GOWN = [(47, 11.5), (54, 10.8), (62, 9.8), (70, 8.8), (78, 8.0), (86, 7.4), (93, 6.8)]
+
+    def robe(x, y, z, nx, ny, nz):
+        ang = math.atan2(y, x)
+        fold = math.sin(ang * 8.0 + 0.6 * math.sin(z * 0.15))
+        if z < 49.5:
+            return hexc('#7FD0AE')                              # hem
+        if fold > 0.72:
+            return hexc('#8FDCC0')                              # highlight
+        if fold < -0.55:
+            return hexc('#3F9078')                              # groove
+        return hexc('#5CB696') if hsh(int(ang * 4), int(z // 5)) > 0.25 else hexc('#52AA8C')
+    for k in range(len(GOWN) - 1):
+        z0, r0 = GOWN[k]
+        z1, r1 = GOWN[k + 1]
+        prims.append(Cylinder((0, 0), (r0 + r1) / 2.0, z0, z1 + 0.2, robe))
+    prims.append(Cylinder((0, 0), 4.8, 93, 98, robe))                # neck/shoulder cape
+    prims.append(Cylinder((0, 0), 8.2, 90, 93.5, robe))              # shoulders
+
+    # head and crown
+    def face(x, y, z, nx, ny, nz):
+        if nx > 0.45 and abs(y) < 2.6 and 98 < z < 103:
+            if abs(y) > 0.9 and 100.2 < z < 101.2:
+                return hexc('#2E6C58')                          # eyes
+            return hexc('#7ACBAA')
+        return hexc('#68BE9E')
+    prims.append(Sphere((0, 0, 100), 4.4, face))
+    prims.append(Cylinder((0, 0), 4.7, 103, 105, lambda *a: hexc('#4E9C80')))   # crown band
     for k in range(7):
-        a = math.pi * (k / 6.0) - math.pi / 2
-        prims.append(Cone((math.cos(a) * 4.8 * 0.9, math.sin(a) * 4.8, 88), 1.0, 88, 95, lambda *a_: hexc('#8ED6B4')))
-    # raised arm with torch, tablet
-    prims.append(Cylinder((1.5, 5.5), 1.7, 78, 102, patina))
-    prims.append(Cylinder((1.5, 5.5), 2.6, 102, 104, lambda *a: hexc('#E9C16B')))
-    prims.append(Cone((1.5, 5.5), 2.4, 104, 113, lambda x, y, z, nx, ny, nz: hexc('#FFD24A') + (0.9,)))
-    prims.append(Box((-1.5, -7.5), (2.8, 1.0), 60, 74, lambda x, y, z, nx, ny, nz: hexc('#5DA88C')))
-    for (tx, ty) in ((-38, 20), (36, -34), (-34, -34), (34, 34)):
-        prims += tree(tx, ty, 4.2, 5)
-    for (lx, ly) in ((40, -14), (40, 14), (-40, 0)):
-        prims += lamp(lx, ly, 12)
+        a = math.radians(-100 + k * 200.0 / 6.0)                # spikes fan across the back and sides
+        cx, cy = math.cos(a + math.pi) * 4.6, math.sin(a + math.pi) * 4.6
+        prims.append(Cone((cx, cy), 1.3, 105, 113, lambda *a_: hexc('#8FDCC0')))
+
+    # raised torch arm (viewer's left of the front), gold flame
+    for (z0, z1, r) in ((88, 96, 3.4), (96, 108, 2.6), (108, 118, 2.2)):
+        prims.append(Cylinder((0, 7.5), r, z0, z1, robe))
+    prims.append(Cylinder((0, 7.5), 1.2, 118, 121, lambda *a: hexc('#C9A23A')))
+    prims.append(Cylinder((0, 7.5), 3.4, 121, 123, lambda x, y, z, nx, ny, nz: hexc('#E9C16B')))
+    prims.append(Cone((0, 7.5), 2.6, 123, 135, lambda x, y, z, nx, ny, nz: hexc('#FFE070') + (0.95,)))
+    prims.append(Sphere((0, 7.5, 124), 4.4, lambda *a: hexc('#FFD24A') + (0.35,), zmin=123))
+
+    # tablet arm and tablet on the other side
+    prims.append(Cylinder((0, -7.5), 2.6, 76, 90, robe))
+    def tablet(x, y, z, nx, ny, nz):
+        if nx > 0.5:
+            if abs(y + 10.5) < 3.0 and frac((z - 70) / 2.4) < 0.45:
+                return hexc('#E9C16B')                          # inscription lines
+            return hexc('#C2D8C8')
+        return hexc('#4E9C80')
+    prims.append(Box((4.2, -10.5), (1.3, 3.8), 68, 84, tablet))
+
+    for (tx, ty) in ((-38, 20), (36, -36), (-36, -34), (36, 36)):
+        prims += tree(tx, ty, 3.6, 4)
+    for (lx, ly) in ((40, -12), (40, 12)):
+        prims += lamp(lx, ly, 10)
+    prims.append(Box((-39, 39), (5.5, 3.0), 4, 6.5, lambda x, y, z, nx, ny, nz: hexc('#FFFFFF') if nz < 0.5 else hexc('#D8D8E0')))
+    prims.append(Box((-39, 39), (2.2, 2.2), 6.5, 10, lambda x, y, z, nx, ny, nz: hexc('#E24A4A')))
     img = rt.render(W, H, OX, OY, rot, prims)
     return ms.quantize(img)
 
@@ -301,20 +343,23 @@ def draw_opera(rot):
 
     def sail(cx, cy, cz, r):
         def sh(x, y, z, nx, ny, nz):
-            lat = math.asin(max(-1, min(1, (z - cz) / r)))
+            h = (z - cz) / r
             lon = math.atan2(y - cy, x - cx)
-            rib = frac(lon / (2 * math.pi) * 24)
-            tile = frac(lat / (math.pi / 2) * 9)
-            if rib < 0.09 or tile < 0.07:
-                return hexc('#D8D0BA')
-            if nx > 0.35 and (z - cz) < r * 0.5:
-                return hexc('#7AA8D8') + (0.2,) if hsh(int(rib * 10), int(tile * 9)) > 0.2 else hexc('#3A5A8A')   # glass wall
-            return hexc('#F8F4E8')
+            rib = frac(lon / (2 * math.pi) * 20)
+            if h < 0.08:
+                return hexc('#CFC8B4')                          # podium rim
+            if nx > 0.3 and h < 0.55:
+                return hexc('#9CC8F0') + (0.25,) if hsh(int(rib * 8), int(h * 9)) > 0.25 else hexc('#3A5A8A')   # glass front
+            if rib < 0.07 and h < 1.1:
+                return hexc('#DCD4BE')
+            if frac(h * 6.0) < 0.06:
+                return hexc('#E6DFCA')
+            return hexc('#FBF8EE') if (nx + ny) > -0.2 else hexc('#EAE4D2')
         return sh
-    shells = [(-6, -22, 10, 16, 52), (-6, 2, 10, 20, 66), (-6, 26, 10, 14, 44),
-              (-19, -22, 10, 10, 30), (-19, 2, 10, 12, 38), (-19, 26, 10, 9, 26)]
+    shells = [(-6, -22, 10, 17, 40), (-6, 2, 10, 21, 52), (-6, 26, 10, 15, 36),
+              (-20, -22, 10, 11, 26), (-20, 2, 10, 13, 32), (-20, 26, 10, 10, 24)]
     for (cx, cy, cz, r, top) in shells:
-        prims.append(Cone((cx, cy), r, cz, top, sail(cx, cy, cz, r * 1.6)))
+        prims.append(Cone((cx, cy), r, cz, top, sail(cx, cy, cz, r * 1.3)))
         prims.append(Sphere((cx, cy, cz), r, sail(cx, cy, cz, r), zmin=cz))
     for (tx, ty) in ((38, -36), (38, 36), (-38, 40), (-38, -40)):
         prims += lamp(tx, ty, 14, '#FFF2B0')
