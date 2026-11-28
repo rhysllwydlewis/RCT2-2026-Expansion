@@ -32,6 +32,11 @@ Custom objects and game logic for OpenRCT2, kept in this fork so they can grow o
 | Palm Bay Resort (`rhys.ride.palm_bay_resort`) | 3x3 hotel | Pool and tiki bar; the happiest rest; arrivals every 25 s |
 | Castle Keep Hotel (`rhys.ride.castle_keep`) | 3x3 hotel | Themed castle; arrivals every 25 s |
 | Orbit Sky Hotel (`rhys.ride.orbit_sky`) | 3x3 hotel | Luxury saucer tower; arrivals every 20 s with the most cash |
+| Hollywood Star Hotel (`rhys.ride.star_hotel`) | 3x3 hotel | Art-deco tower with red carpet and searchlights; arrivals every 22 s, 150% cash |
+| Westminster Clock Tower (`rhys.ride.clock_tower`) | 3x3 landmark | Gothic clock tower beside a parliament hall |
+| Roman Colosseum Arena (`rhys.ride.colosseum`) | 3x3 landmark | Ruined ring of arches around a sand arena |
+| Lady Liberty Statue (`rhys.ride.liberty_statue`) | 3x3 landmark | Patina statue on a fort pedestal, harbour island |
+| Harbour Opera House (`rhys.ride.opera_house`) | 3x3 landmark | White sails on a harbour podium |
 | Apex Hypercoaster (`rhys.ride.apex_hyper`) | coaster | Hypercoaster track, lighter 10-car trains, taller hills, neon colours |
 | Volt LIM Launch Coaster (`rhys.ride.volt_launch`) | coaster | LIM launched track, intense, neon colours |
 
@@ -64,3 +69,8 @@ Redraw the sprites with:
     python3 -I custom-content/tools/make_2026.py custom-content/objects      # the seven 2026 objects
 
 Not yet tested in the game itself: feedback on how things look and behave is welcome.
+
+
+## In-game control panel
+
+Map menu > **2026 Expansion** shows how many thrill kinds, landmarks and hotels count towards bonuses, how many guests hotels have created, and has a checkbox to switch hotel arrivals on and off for the session (edit `hotelSpawn` in the plugin to change the default). The world tour bonus is now +0.40 per other landmark, capped at +1.20 (six landmarks).

@@ -1,0 +1,318 @@
+{
+    "id": "rhys.ride.liberty_statue",
+    "authors": [
+        "Rhys Lewis"
+    ],
+    "version": "1.0",
+    "sourceGame": "custom",
+    "objectType": "ride",
+    "properties": {
+        "type": "crooked_house",
+        "category": "gentle",
+        "tabScale": 0.5,
+        "hasShelter": true,
+        "carsPerFlatRide": 1,
+        "carColours": [
+            [
+                [
+                    "aquamarine",
+                    "yellow",
+                    "black"
+                ]
+            ]
+        ],
+        "cars": {
+            "spacing": 139456,
+            "mass": 3000,
+            "numSeats": 24,
+            "seatsInPairs": false,
+            "spriteWidth": 55,
+            "spriteHeightNegative": 150,
+            "spriteHeightPositive": 28,
+            "carVisual": 1,
+            "drawOrder": 6,
+            "frames": {
+                "flat": true
+            },
+            "recalculateSpriteBounds": true,
+            "numSegments": 0,
+            "loadingWaypoints": [
+                [
+                    [
+                        40,
+                        40
+                    ],
+                    [
+                        -40,
+                        40
+                    ],
+                    [
+                        -36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        -40,
+                        -40
+                    ],
+                    [
+                        -36,
+                        0
+                    ],
+                    [
+                        -36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        -36,
+                        0
+                    ],
+                    [
+                        -36,
+                        0
+                    ],
+                    [
+                        -36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        -40,
+                        40
+                    ],
+                    [
+                        -36,
+                        0
+                    ],
+                    [
+                        -36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        40,
+                        40
+                    ],
+                    [
+                        0,
+                        36
+                    ],
+                    [
+                        0,
+                        36
+                    ]
+                ],
+                [
+                    [
+                        40,
+                        -40
+                    ],
+                    [
+                        40,
+                        40
+                    ],
+                    [
+                        0,
+                        36
+                    ]
+                ],
+                [
+                    [
+                        -40,
+                        40
+                    ],
+                    [
+                        0,
+                        36
+                    ],
+                    [
+                        0,
+                        36
+                    ]
+                ],
+                [
+                    [
+                        0,
+                        36
+                    ],
+                    [
+                        0,
+                        36
+                    ],
+                    [
+                        0,
+                        36
+                    ]
+                ],
+                [
+                    [
+                        36,
+                        0
+                    ],
+                    [
+                        36,
+                        0
+                    ],
+                    [
+                        36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        40,
+                        -40
+                    ],
+                    [
+                        36,
+                        0
+                    ],
+                    [
+                        36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        -40,
+                        -40
+                    ],
+                    [
+                        40,
+                        -40
+                    ],
+                    [
+                        36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        40,
+                        40
+                    ],
+                    [
+                        36,
+                        0
+                    ],
+                    [
+                        36,
+                        0
+                    ]
+                ],
+                [
+                    [
+                        40,
+                        -40
+                    ],
+                    [
+                        0,
+                        -36
+                    ],
+                    [
+                        0,
+                        -36
+                    ]
+                ],
+                [
+                    [
+                        0,
+                        -36
+                    ],
+                    [
+                        0,
+                        -36
+                    ],
+                    [
+                        0,
+                        -36
+                    ]
+                ],
+                [
+                    [
+                        -40,
+                        -40
+                    ],
+                    [
+                        0,
+                        -36
+                    ],
+                    [
+                        0,
+                        -36
+                    ]
+                ],
+                [
+                    [
+                        -40,
+                        40
+                    ],
+                    [
+                        -40,
+                        -40
+                    ],
+                    [
+                        0,
+                        -36
+                    ]
+                ]
+            ]
+        }
+    },
+    "images": [
+        {
+            "path": "images/preview0.png",
+            "x": 0,
+            "y": 0
+        },
+        {
+            "path": "images/preview1.png",
+            "x": 0,
+            "y": 0
+        },
+        {
+            "path": "images/preview2.png",
+            "x": 0,
+            "y": 0
+        },
+        {
+            "path": "images/0.png",
+            "x": -104,
+            "y": -128
+        },
+        {
+            "path": "images/1.png",
+            "x": -104,
+            "y": -128
+        },
+        {
+            "path": "images/2.png",
+            "x": -104,
+            "y": -128
+        },
+        {
+            "path": "images/3.png",
+            "x": -104,
+            "y": -128
+        }
+    ],
+    "strings": {
+        "name": {
+            "en-GB": "Lady Liberty Statue",
+            "en-US": "Lady Liberty Statue"
+        },
+        "description": {
+            "en-GB": "A giant patina statue on a harbour island: torch, crown and a very long climb",
+            "en-US": "A giant patina statue on a harbour island: torch, crown and a very long climb"
+        },
+        "capacity": {
+            "en-GB": "24 guests",
+            "en-US": "24 guests"
+        }
+    }
+}

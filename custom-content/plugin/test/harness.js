@@ -2,7 +2,7 @@
 const fs = require('fs'), vm = require('vm'), assert = require('assert');
 const src = fs.readFileSync(__dirname + '/../rct2-2026-expansion.js', 'utf8');
 
-function world() {
+function world(withUi) {
   const hooks = {}; let meta = null;
   const guests = {};
   const mk = (id, o) => Object.assign({ id, x: 0, y: 0, happinessTarget: 100, energyTarget: 100, nauseaTarget: 60,
@@ -32,10 +32,12 @@ function world() {
     },
     console,
   };
+  const uiLog = { menu: null, win: null };
+  if (withUi) ctx.ui = { registerMenuItem: (n, cb) => { uiLog.menu = { n, cb }; }, openWindow: (d) => { uiLog.win = d; } };
   vm.createContext(ctx); vm.runInContext(src, ctx);
   meta.main();
   const tick = (n = 40) => { for (let i = 0; i < n; i++) hooks['interval.tick'](); };
-  return { meta, hooks, guests, mk, car, play, kiosk, rides, tick, park, stall, arcade, arcadeCar, created, tiles };
+  return { meta, hooks, guests, mk, car, play, kiosk, rides, tick, park, stall, arcade, arcadeCar, created, tiles, uiLog };
 }
 
 let passed = 0;
@@ -360,13 +362,13 @@ t('landmarks: fixed ratings, world tour bonus, hotel resort buzz', () => {
   const rate = (i) => { const e = { rideId: i, excitement: 1, intensity: 1, nausea: 1 }; w.hooks['ride.ratings.calculate'](e); return [e.excitement, e.intensity, e.nausea]; };
   assert.deepStrictEqual(rate(2), [740, 280, 20]);
   w.rides.push(b('rhys.ride.paris_tower'));                          // 3
-  assert.deepStrictEqual(rate(2), [790, 280, 20]);
-  assert.deepStrictEqual(rate(3), [850, 300, 40]);
+  assert.deepStrictEqual(rate(2), [780, 280, 20]);
+  assert.deepStrictEqual(rate(3), [840, 300, 40]);
   w.rides.push(b('rhys.ride.hologram_dome'));                        // 4: thrill hub is separate
   assert.deepStrictEqual(rate(4), [780, 520, 180]);
   w.rides.push(b('rhys.ride.grand_hotel'));                          // 5
   assert.deepStrictEqual(rate(5), [650, 50, 0]);                     // hotel is not boosted by itself
-  assert.deepStrictEqual(rate(2), [810, 280, 20]);                   // +0.50 world tour, +0.20 resort
+  assert.deepStrictEqual(rate(2), [800, 280, 20]);                   // +0.40 world tour, +0.20 resort
   assert.deepStrictEqual(rate(4), [800, 520, 180]);
 });
 
@@ -437,6 +439,53 @@ t('hotel types differ: arrival rate and cash, every type rests guests and buzzes
   for (const [id, r] of [['rhys.ride.palm_bay_resort', [700, 60, 0]], ['rhys.ride.castle_keep', [750, 120, 0]]]) {
     w.rides.push(mkHotel(id)); assert.deepStrictEqual(rate(w.rides.length - 1), r);
   }
+});
+
+t('six landmarks: world tour bonus caps at +1.20; new buildings rate as specified', () => {
+  const w = world();
+  const b = (id) => ({ object: { identifier: id }, vehicles: [], stations: [] });
+  const ids = ['golden_pyramid', 'paris_tower', 'clock_tower', 'colosseum', 'liberty_statue', 'opera_house'];
+  ids.forEach((n) => w.rides.push(b('rhys.ride.' + n)));             // 2..7
+  const rate = (i) => { const e = { rideId: i, excitement: 1, intensity: 1, nausea: 1 }; w.hooks['ride.ratings.calculate'](e); return [e.excitement, e.intensity, e.nausea]; };
+  assert.deepStrictEqual(rate(4), [720 + 120, 150, 20]);             // clock tower
+  assert.deepStrictEqual(rate(5), [760 + 120, 260, 20]);             // colosseum
+  assert.deepStrictEqual(rate(6), [780 + 120, 240, 30]);             // liberty
+  assert.deepStrictEqual(rate(7), [700 + 120, 100, 0]);              // opera
+});
+
+t('star hotel: arrives every 22 s with 1.5x cash and rests guests', () => {
+  const w = world();
+  w.rides.push({ object: { identifier: 'rhys.ride.star_hotel' }, vehicles: [], status: 'open',
+    stations: [{ start: { x: 320, y: 320 }, entrance: { x: 352, y: 320, z: 16, direction: 0 }, exit: { x: 352, y: 352, z: 16, direction: 0 } }] });
+  w.tiles['11,12'] = [{ type: 'footpath', isQueue: false, slopeDirection: null, baseZ: 16 }];
+  w.tick(40 * 22); assert.strictEqual(w.created.length, 1); assert.strictEqual(w.created[0].cash, 900);
+  const e = { rideId: 2, excitement: 1, intensity: 1, nausea: 1 }; w.hooks['ride.ratings.calculate'](e);
+  assert.deepStrictEqual([e.excitement, e.intensity, e.nausea], [720, 70, 0]);
+});
+
+t('control panel: menu item, live status lines, hotel arrivals checkbox', () => {
+  const w = world(true);
+  assert.strictEqual(w.uiLog.menu.n, '2026 Expansion');
+  const b = (id) => ({ object: { identifier: id }, vehicles: [], status: 'open', stations: [] });
+  w.rides.push(b('rhys.ride.golden_pyramid'), b('rhys.ride.paris_tower'), b('rhys.ride.hologram_dome'), b('rhys.ride.grand_hotel'));
+  w.uiLog.menu.cb();
+  const win = w.uiLog.win;
+  assert.strictEqual(win.title, '2026 Expansion');
+  const text = win.widgets.filter((x) => x.type === 'label').map((x) => x.text).join('\n');
+  assert.ok(/Landmarks: 2 kinds \(\+0\.40 each\)/.test(text), text);
+  assert.ok(/Thrill buildings: 1 kinds/.test(text), text);
+  assert.ok(/Hotels: 1/.test(text), text);
+  assert.ok(/Hotel arrivals: on/.test(text), text);
+  const box = win.widgets.find((x) => x.type === 'checkbox');
+  assert.strictEqual(box.isChecked, true);
+  box.onChange(false);
+  w.uiLog.menu.cb();
+  assert.ok(/Hotel arrivals: off/.test(w.uiLog.win.widgets.map((x) => x.text).join('\n')));
+});
+
+t('plugin loads without the ui global (headless)', () => {
+  const w = world(false);
+  assert.strictEqual(w.uiLog.menu, null);
 });
 
 console.log(`\n${passed} tests passed`);
