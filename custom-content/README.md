@@ -36,7 +36,7 @@ Custom objects and game logic for OpenRCT2, kept in this fork so they can grow o
 | Volt LIM Launch Coaster (`rhys.ride.volt_launch`) | coaster | LIM launched track, intense, neon colours |
 
 Build all three thrill buildings and each one gets +0.40 excitement per other one (the thrill hub, max +0.80). Both landmarks together give +0.50 each (world tour). Any hotel adds +0.20
-to every thrill and landmark, and an open hotel welcomes a new guest on its entrance path (experimental,
+to every thrill and landmark, and an open hotel welcomes a new guest on the footpath beside its exit (experimental,
 switch off with `hotelSpawn: false` in the plugin). The two coasters draw on the thrill hub too.
 
 ![preview](preview.png)
